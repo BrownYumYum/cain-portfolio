@@ -11,6 +11,7 @@ const stats = [
   <header class="character-heading"><span>CHARACTER PROFILE</span><span class="character-indicator">● ONLINE</span></header>
   <div class="character-main">
     <button class="character-stage" type="button" aria-label="Interact with the pixel engineer: code, wave or celebrate" data-character-button>
+      <span class="character-dialogue" data-character-dialogue aria-hidden="true"></span>
       <svg viewBox="0 0 120 158" shape-rendering="crispEdges" aria-hidden="true" focusable="false" class="character-sprite">
         <ellipse cx="60" cy="149" rx="38" ry="6" fill="#081b13" opacity=".65"/>
         <g class="character-body">
@@ -38,26 +39,42 @@ const stats = [
             <path d="M49 32h10v3H49zM65 32h10v3H65z" fill="#4a3129"/>
             <g class="character-eyes"><path d="M49 37h9v5h-9zM65 37h9v5h-9z" fill="#fff3dc"/><path d="M54 37h4v5h-4zM67 37h4v5h-4z" fill="#292622"/></g>
             <path d="M60 38h3v7h4v3h-7z" fill="#bd805e"/>
-            <path d="M55 49h13v3H55z" fill="#77463d"/>
+            <path class="character-mouth" d="M55 49h13v3H55z" fill="#77463d"/><path class="character-mouth-talk" d="M55 48h13v6H55zM57 48h9v2h-9z" fill="#77463d"/>
             <path d="M49 53h7v3h11v-3h9v3h-7v4H54v-4h-5z" fill="#6e5142" opacity=".7"/>
           </g>
           <path d="M29 65h10v22l12 8v10H38l-12-12V72z" fill="#24394a"/>
           <path d="M30 70h5v18l11 7v5h-7L30 90z" fill="#41586a"/>
           <path d="M44 93h15v8H44z" fill="#dba77e"/>
-          <g class="character-laptop">
-            <path d="M47 72h43v27H47z" fill="#101d24"/>
-            <path d="M50 74h37v22H50z" fill="#49665f"/>
-            <path d="M53 77h31v16H53z" fill="#102c27"/>
-            <g class="character-code" fill="#b7df98"><path d="M56 80h10v2H56zM69 80h8v2h-8zM56 84h18v2H56zM59 88h13v2H59z"/><rect class="character-cursor" x="76" y="88" width="3" height="2"/></g>
-            <path d="M40 98h53v4H40zM43 102h48v3H43z" fill="#a2b5ad"/>
-            <path d="M59 98h14v2H59z" fill="#d5e0d6"/>
+          <!-- Keyboard and screen face the engineer; visitor sees silver exterior lid. -->
+          <g class="character-laptop-base">
+            <path d="M43 85h45l9 12H38z" fill="#a1a9a9"/>
+            <path d="M46 86h40l5 7H42z" fill="#d7d9d5"/>
+            <path d="M48 87h3v2h-3zM53 87h3v2h-3zM58 87h3v2h-3zM63 87h3v2h-3zM68 87h3v2h-3zM73 87h3v2h-3zM78 87h3v2h-3zM50 90h31v1H50z" fill="#8c999a"/>
+            <path d="M38 96h59v5H38z" fill="#707c80"/>
+            <path d="M40 97h55v2H40z" fill="#e5e7e1"/>
           </g>
           <g class="character-active-arm">
-            <path d="M81 65h10v20l-10 9H65V84h14V71z" fill="#162936"/>
-            <path d="M83 69h5v14l-9 7H68v-4h12z" fill="#42596a"/>
-            <path d="M60 84h12v8H60z" fill="#edbd93"/>
-            <path d="M60 85h4v3h-4zM67 85h4v3h-4z" fill="#b97b58"/>
+            <path d="M81 65h10v16l-8 8H67V80h13V71z" fill="#162936"/>
+            <path d="M83 69h5v12l-7 6H70v-4h11z" fill="#42596a"/>
+            <path d="M63 81h12v7H63z" fill="#edbd93"/>
+            <path d="M64 82h3v4h-3zM70 82h3v4h-3z" fill="#b97b58"/>
           </g>
+          <g class="character-laptop">
+            <path d="M42 76h48l5 26H47z" fill="#536167"/>
+            <path d="M44 77h45l4 24H48z" fill="#c5cbd0"/>
+            <path d="M46 79h41l4 20H49z" fill="#e6e8e4"/>
+            <path d="M46 79h41v2H46z" fill="#f8f9f0"/>
+            <path d="M49 96h41v3H49z" fill="#bbc4c7"/>
+            <!-- Zephyrus-inspired diagonal slash detail on the back of the lid -->
+            <path d="M50 94h5v-3h5v-3h5v-3h5v-3h5v-2h4v3h-5v3h-5v3h-5v3h-5v3h-5v2h-4z" fill="#919da3"/>
+            <g class="character-lid-light" fill="#fdfef4"><path d="M52 94h3v-2h4v-3h5v-3h5v-3h5v-2h3v2h-3v3h-5v3h-5v3h-5v2h-4v2h-3z"/></g>
+            <path d="M78 91h5v1h-4v2h-2v-2h1zM84 92h3v1h-3z" fill="#6f7c84"/>
+            <path d="M47 102h48v2H47z" fill="#b5bec0"/>
+            <path d="M49 104h44v2H49z" fill="#49575c"/>
+          </g>
+          <!-- Palm stays under the laptop while the other hand types. -->
+          <path d="M36 96h8v4h10v6H42v-3h-6z" fill="#dba77e"/>
+          <path d="M43 101h8v2h-8z" fill="#edbd93"/>
         </g>
         <g class="character-sparkles" fill="#f6c2d1"><path d="M21 27h4v5h5v4h-5v5h-4v-5h-5v-4h5zM99 47h3v4h4v3h-4v4h-3v-4h-4v-3h4z"/><path d="M95 17h3v3h-3zM15 57h3v3h-3z" fill="#e7db95"/></g>
         <g class="character-typing-pixels" fill="#a9d5a0"><path d="M97 76h5v2h-5zM100 81h7v2h-7zM96 86h5v2h-5z"/></g>
@@ -81,30 +98,35 @@ const stats = [
     private nextAction = 0;
     private button: HTMLButtonElement | null = null;
     private status: HTMLElement | null = null;
+    private dialogue: HTMLElement | null = null;
     private actions = [
-      {name:'typing',message:'Writing code...'},
-      {name:'wave',message:'Hey, welcome!'},
-      {name:'celebrate',message:'Build complete!'},
+      {name:'typing',message:'Writing code...',speech:'Time to ship some code!'},
+      {name:'wave',message:'Hey, welcome!',speech:'Hey! Welcome to my forest.'},
+      {name:'celebrate',message:'Build complete!',speech:'Build passed! Let’s go!'},
+      {name:'wave',message:'Exploring projects',speech:'Check out what I’ve built!'},
     ];
-    private setAction(name: string, message: string) {
+    private setAction(name: string, message: string, speech = '') {
       this.dataset.action = name;
       if (this.status) this.status.textContent = message;
+      if (this.dialogue) this.dialogue.textContent = speech;
+      this.dataset.speaking = speech ? 'true' : 'false';
     }
     private stopTimer() { if (this.timer !== undefined) window.clearTimeout(this.timer); }
     private reset = () => { this.stopTimer(); this.setAction('idle','Exploring the forest...'); };
-    private perform = (name: string, message: string, duration: number) => {
+    private perform = (name: string, message: string, duration: number, speech = '') => {
       this.stopTimer();
-      this.setAction(name,message);
+      this.setAction(name,message,speech);
       this.timer = window.setTimeout(this.reset,duration);
     };
     private onClick = () => {
       const action = this.actions[this.nextAction++ % this.actions.length];
-      this.perform(action.name,action.message,3200);
+      this.perform(action.name,action.message,4200,action.speech);
     };
-    private onEnter = () => { if (this.dataset.action === 'idle') this.perform('typing','Writing code...',4000); };
+    private onEnter = () => { if (this.dataset.action === 'idle') this.perform('typing','Writing code...',4000,'Just working on the next build.'); };
     connectedCallback() {
       this.button = this.querySelector('[data-character-button]');
       this.status = this.querySelector('[data-character-status]');
+      this.dialogue = this.querySelector('[data-character-dialogue]');
       this.button?.addEventListener('click',this.onClick);
       this.button?.addEventListener('pointerenter',this.onEnter);
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -145,18 +167,16 @@ const stats = [
   .character-note {font-size:8px;margin:7px 0 0;color:#a9b99c}
   .character-body {transform-box:fill-box;transform-origin:center bottom;animation:character-breathe 4s steps(2,end) infinite}
   .character-eyes {transform-box:fill-box;transform-origin:center;animation:character-blink 6s steps(1,end) infinite}
-  .character-cursor {animation:character-cursor-blink 1s steps(1,end) infinite}
   .character-active-arm {transform-origin:85px 70px}
   .character-sparkles,.character-typing-pixels {opacity:0}
   [data-action="typing"] .character-active-arm {animation:character-type .34s steps(2,end) infinite}
   [data-action="typing"] .character-typing-pixels {animation:character-spark .65s steps(2,end) infinite}
-  [data-action="typing"] .character-code {animation:character-code .8s steps(2,end) infinite}
+  [data-action="typing"] .character-lid-light {animation:character-code .8s steps(2,end) infinite}
   [data-action="wave"] .character-active-arm {animation:character-wave .65s ease-in-out infinite}
   [data-action="celebrate"] .character-body {animation:character-hop .7s steps(4,end) infinite}
   [data-action="celebrate"] .character-sparkles {animation:character-spark .6s steps(2,end) infinite}
   @keyframes character-breathe {0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
   @keyframes character-blink {0%,45%,49%,100%{opacity:1}46%,48%{opacity:0}}
-  @keyframes character-cursor-blink {0%,49%{opacity:1}50%,100%{opacity:0}}
   @keyframes character-type {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @keyframes character-wave {0%,100%{transform:rotate(65deg)}50%{transform:rotate(100deg)}}
   @keyframes character-hop {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
@@ -165,4 +185,36 @@ const stats = [
   :global(html[data-theme="light"]) .character-panel {box-shadow:0 0 0 3px #acc18b,4px 5px 0 #8fa879}
   @media(max-width:900px){.character-panel{grid-column:1;grid-row:2;max-width:340px;margin:0 auto}}
   @media(prefers-reduced-motion:reduce){.character-panel *{animation:none!important;transition:none!important}}
+  .character-panel {max-width:408px;padding:16px 15px 12px}
+  .character-main {grid-template-columns:minmax(0,47%) minmax(0,1fr);gap:12px;margin:12px 0}
+  .character-stage {padding:52px 0 8px}
+  .character-sprite {max-height:255px}
+  .character-heading,.character-indicator {font-size:10px}
+  .character-name {font-size:23px}
+  .character-class {font-size:9px}
+  .character-stats dt {font-size:11px}
+  .character-stats dd {font-size:12px}
+  .character-stats>div {padding:5px 0}
+  .character-status {font-size:11px;min-height:34px}
+  .character-dialogue {
+    position:absolute;top:0;left:50%;transform:translateX(-50%) translateY(5px);
+    z-index:2;width:max-content;max-width:calc(100% + 6px);min-width:100px;
+    padding:7px 8px;background:#fff1d5;color:#253c2a;
+    border:2px solid #a6bd78;box-shadow:3px 3px 0 #10251a;
+    font-size:10px;line-height:1.4;text-align:center;
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s,transform .16s;
+  }
+  .character-dialogue::after {
+    content:"";position:absolute;left:calc(50% - 5px);bottom:-8px;width:10px;height:10px;
+    background:#fff1d5;border-right:2px solid #a6bd78;border-bottom:2px solid #a6bd78;
+    transform:rotate(45deg);
+  }
+  [data-speaking="true"] .character-dialogue {opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+  .character-mouth-talk {opacity:0}
+  [data-speaking="true"] .character-mouth {animation:character-mouth-closed .55s steps(1,end) infinite}
+  [data-speaking="true"] .character-mouth-talk {animation:character-mouth-open .55s steps(1,end) infinite}
+  @keyframes character-mouth-closed {0%,100%{opacity:1}50%{opacity:0}}
+  @keyframes character-mouth-open {0%,100%{opacity:0}50%{opacity:1}}
+  @media(max-width:900px){.character-panel{max-width:390px}}
+  @media(max-width:420px){.character-main{gap:8px}.character-stats dt{font-size:10px}.character-stats dd{font-size:11px}.character-dialogue{font-size:9px}}
 </style>
