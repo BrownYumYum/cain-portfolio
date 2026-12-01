@@ -22,7 +22,7 @@ const education = [
     <div class="sakura-hero-content">
       <figure class="sakura-hero-portrait">
         <div class="sakura-portrait-frame">
-          <img src="/profile.jpg" alt="Cain Macias" width="280" height="320" loading="eager" decoding="async" />
+          <img src="/profile-pixel.png" alt="Pixel-art portrait of Cain Macias" width="80" height="70" loading="eager" decoding="async" />
           <svg class="sakura-portrait-flower" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path d="M9 0h6v7h7v6h-6v9h-7v-9H2V7h7z" fill="#e896b5"/><path d="M9 8h6v7H9z" fill="#ffe2c9"/></svg>
         </div>
       </figure>
@@ -226,4 +226,7 @@ const education = [
   :global(html[data-theme="light"]) .sakura-hero-down {color:#254b32}
   :global(html[data-theme="light"]) .sakura-hero-lead strong {color:#386b37}
   @media(prefers-reduced-motion:reduce){.sakura-hero-down{animation:none}}
+  .sakura-portrait-frame {aspect-ratio:8/7;width:clamp(116px,12vw,156px)}
+  .sakura-portrait-frame img {image-rendering:pixelated;object-fit:contain;background:#234d30;object-position:center}
+  @media(max-width:650px){.sakura-portrait-frame{width:112px}}
 </style>
