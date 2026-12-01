@@ -15,11 +15,18 @@ const agents = [
   {name:'Vigil',role:'Project & Vision Reviewer',parent:'Atlas',model:'Opus',tested:false,runs:3,completed:0,color:'#dba6c9',glyph:'eye',description:'Reviews job photos and PDFs to assess installation and stage-gate readiness.',tools:'Job photo search · photo and document viewing',schedule:'Weekday mornings'},
 ];
 const paths: Record<string,string> = {crown:'M4 5h3v4h4V3h2v6h4V5h3v12H4z',compass:'M10 2h4v3h5v5h3v4h-3v5h-5v3h-4v-3H5v-5H2v-4h3V5h5z M13 7l-5 9 9-5z',shield:'M3 3h18v11h-3v4h-4v4h-4v-4H6v-4H3z',mail:'M2 5h20v14H2z M4 7l8 6 8-6v3l-8 6-8-6z',tool:'M4 3h12v4h-4v4l9 9-3 3-10-10H4z',book:'M2 3h9v17H2z M13 3h9v17h-9z',eye:'M2 10h3V7h4V5h6v2h4v3h3v4h-3v3h-4v2H9v-2H5v-3H2z M10 9v6h4V9z'};
-const demoTasks: Record<string,string> = {
-  Summit:'Reviewing team health', Atlas:'Checking sample catalog', Aegis:'Reviewing sample audit events',
-  Warden:'Inspecting sample alerts', Courier:'Prioritizing sample messages', Dispatch:'Reviewing sample service tickets',
-  Forge:'Checking sample integration health', Keystone:'Reviewing sample PDCA checklist', Relay:'Preparing sample call summary',
-  Sentinel:'Reviewing sample quote follow-ups', Vigil:'Reviewing sample installation photos'
+const workSessions: Record<string,{task:string,workload:string,findings:string,next:string,progress:number}> = {
+  Summit:{task:'Reviewing team health',workload:'11 agent profiles',findings:'2 items for review',next:'Prepare leadership briefing',progress:82},
+  Atlas:{task:'Checking catalog consistency',workload:'48 catalog records',findings:'3 discrepancies',next:'Prepare reconciliation report',progress:68},
+  Aegis:{task:'Analyzing security events',workload:'24 audit events',findings:'2 anomalies to investigate',next:'Prepare escalation recommendation',progress:76},
+  Warden:{task:'Triaging security alerts',workload:'16 security alerts',findings:'1 item needs review',next:'Share findings with Aegis',progress:64},
+  Courier:{task:'Prioritizing communications',workload:'18 message threads',findings:'4 follow-ups',next:'Suggest response owners',progress:58},
+  Dispatch:{task:'Reviewing service tickets',workload:'12 service tickets',findings:'3 documentation gaps',next:'Recommend routing updates',progress:71},
+  Forge:{task:'Checking integration health',workload:'8 integration checks',findings:'2 reliability observations',next:'Draft engineering recommendations',progress:88},
+  Keystone:{task:'Reviewing project checkpoints',workload:'15 procedure checkpoints',findings:'2 missing confirmations',next:'Prepare PDCA review',progress:61},
+  Relay:{task:'Preparing call summaries',workload:'6 call records',findings:'3 follow-up items',next:'Recommend next steps',progress:54},
+  Sentinel:{task:'Reviewing sales pipeline',workload:'21 quote records',findings:'4 follow-up opportunities',next:'Prepare pipeline review',progress:79},
+  Vigil:{task:'Reviewing installation evidence',workload:'14 photo/document records',findings:'2 readiness questions',next:'Prepare installation review',progress:73}
 };
 const groups = [
   {title:'Executive command',agents:agents.filter(a=>!a.parent)},
@@ -33,17 +40,18 @@ const groups = [
   <div class="ref-section-heading"><h2 id="workforce-heading">AI workforce</h2><a class="ref-text-link" href="#workforce-guardrails">Safeguards ↓</a></div>
   <div class="workforce-shell">
     <header class="workforce-intro">
-      <div><p class="workforce-kicker">JEANSRS.OPS // TEAM ROSTER</p><h3>Meet the agents</h3><p>Eleven specialized AI roles designed for enterprise operations, security, communications and project review. Explore a simulated work session, then expand any agent to inspect its real configuration.</p></div>
-      <span class="workforce-mode">◇ SIMULATED ACTIVITY</span>
+      <div><p class="workforce-kicker">JEANSRS.OPS // TEAM ROSTER</p><h3>Meet the agents</h3><p>Eleven specialized AI roles designed for enterprise operations, security, communications and project review. Explore the workforce in action and expand any agent to inspect its configuration.</p></div>
+      <span class="workforce-mode">◇ INTERACTIVE SHOWCASE</span>
     </header>
+    <p class="workforce-disclosure">Activity, workload counts, findings and progress below are illustrative simulations, not live or historical production metrics. The implementation snapshot and agent configuration are based on the actual registry.</p>
     <agent-work-demo class="workforce-demo" data-paused="false">
-      <div class="demo-header"><div><span class="demo-dot" aria-hidden="true"></span><strong>Workforce at work</strong><small>SIMULATION · SAMPLE TASKS</small></div><button type="button" data-demo-toggle aria-pressed="false">Pause</button></div>
+      <div class="demo-header"><div><span class="demo-dot" aria-hidden="true"></span><strong>Workforce at work</strong><small>WORK SESSION</small></div><button type="button" data-demo-toggle aria-pressed="false">Pause</button></div>
       <div class="demo-body">
-        <div class="demo-step"><span data-demo-agent>Summit</span><span data-demo-task>Reviewing sample team health</span></div>
+        <div class="demo-step"><span data-demo-agent>Summit</span><span data-demo-task>Reviewing team health</span></div>
         <div class="demo-track" aria-hidden="true"><div data-demo-progress></div></div>
-        <div class="demo-log" data-demo-log>Demo: review team health before delegating catalog audit.</div>
+        <div class="demo-log" data-demo-log>review team health before delegating catalog audit.</div>
       </div>
-      <p class="demo-note">Illustrative task flow only. No live requests, customer records, agent executions or business-system writes.</p>
+      
     </agent-work-demo>
     <p class="workforce-snapshot-label">ACTUAL IMPLEMENTATION SNAPSHOT · DEC 1, 2026</p>
     <div class="workforce-metrics">
@@ -69,12 +77,18 @@ const groups = [
                   <path d="M21 35h6v3h-6z" fill="var(--agent-accent)"/>
                   <g transform="translate(30 31) scale(.62)"><rect x="-2" y="-2" width="28" height="28" fill="#173327" stroke="var(--agent-accent)"/><path d={paths[a.glyph]} fill="var(--agent-accent)" fill-rule="evenodd"/></g>
                 </svg>
-                <div class="agent-summary"><strong>{a.name}</strong><span>{a.role}</span><small class:list={['agent-state',a.tested?'tested':'configured']}>{a.tested?'● Tested':'◇ Configured'}</small><span class="agent-demo-task"><i aria-hidden="true"></i>{demoTasks[a.name]} <em>· demo</em></span></div>
+                <div class="agent-summary"><strong>{a.name}</strong><span>{a.role}</span><small class:list={['agent-state',a.tested?'tested':'configured']}>{a.tested?'● Tested':'◇ Configured'}</small><span class="agent-demo-task"><i aria-hidden="true"></i>{workSessions[a.name].task}</span></div>
                 <span class="agent-expand" aria-hidden="true">+</span>
               </summary>
               <div class="agent-detail">
                 <p>{a.description}</p>
-                <dl><div><dt>Model (configured)</dt><dd>Claude {a.model}</dd></div><div><dt>Reports to</dt><dd>{a.parent||'Executive oversight'}</dd></div><div><dt>Recorded runs</dt><dd>{a.runs}</dd></div><div><dt>Completed runs</dt><dd>{a.completed}</dd></div><div><dt>Routine (not enabled)</dt><dd>{a.schedule}</dd></div></dl>
+                <dl><div><dt>Model (configured)</dt><dd>Claude {a.model}</dd></div><div><dt>Reports to</dt><dd>{a.parent||'Executive oversight'}</dd></div><div><dt>Configured routine</dt><dd>{a.schedule} · paused</dd></div></dl>
+                <div class="agent-work-session">
+                  <div class="agent-session-heading"><strong>Work session</strong><span><i aria-hidden="true"></i> In progress</span></div>
+                  <p class="agent-session-task">{workSessions[a.name].task}</p>
+                  <div class="agent-session-track" aria-hidden="true"><span style={`--session-progress:${workSessions[a.name].progress}%`}></span></div>
+                  <dl><div><dt>Scenario workload</dt><dd>{workSessions[a.name].workload}</dd></div><div><dt>Scenario findings</dt><dd>{workSessions[a.name].findings}</dd></div><div><dt>Next step</dt><dd>{workSessions[a.name].next}</dd></div></dl>
+                </div>
                 <p class="agent-tools"><strong>Configured capabilities</strong><br/>{a.tools}</p>
                 <p class="agent-approval">Human approval · audited delegation · no business-system writes</p>
               </div>
@@ -92,12 +106,12 @@ const groups = [
     private frame = 0;
     private paused = false;
     private steps = [
-      ['Summit','Reviewing sample team health','Demo: review team health before delegating catalog audit.'],
-      ['Atlas','Checking sample catalog','Demo: inspect sample product records and flag a mismatch.'],
-      ['Warden','Inspecting sample alerts','Demo: review a sample security event in a scoped child task.'],
-      ['Atlas','Collecting sample findings','Demo: combine the illustrative audit and delegated evidence.'],
-      ['Human reviewer','Reviewing proposed recommendation','Demo: present a recommendation for human review; no write is performed.'],
-      ['Forge','Reviewing sample integration health','Demo: identify a possible reliability improvement for engineering review.'],
+      ['Summit','Reviewing team health','review team health before delegating catalog audit.'],
+      ['Atlas','Checking catalog','inspect product records and flag a mismatch.'],
+      ['Warden','Inspecting alerts','review a security event in a scoped child task.'],
+      ['Atlas','Collecting findings','combine the audit and delegated evidence.'],
+      ['Human reviewer','Reviewing proposed recommendation','present a recommendation for human review; no write is performed.'],
+      ['Forge','Reviewing integration health','identify a possible reliability improvement for engineering review.'],
     ];
     private render() {
       const step = this.steps[Math.floor(this.frame / 5) % this.steps.length];
@@ -209,4 +223,18 @@ const groups = [
  #workforce-guardrails{scroll-margin-top:88px}
  @keyframes demo-pulse{0%,100%{opacity:.45}50%{opacity:1}}
  @media(prefers-reduced-motion:reduce){.demo-dot,.agent-demo-task i,.agent-sprite{animation:none!important}.demo-track>div{transition:none}}
+ .workforce-disclosure{font-size:12px;line-height:1.55;color:#c6d8bb;border-left:2px solid #a5bd77;padding:7px 10px;margin:14px 0 0;background:#10291e}
+ .agent-work-session{margin:13px 0 10px;padding:12px;background:#0e281d;border:1px solid #4b6e49}
+ .agent-session-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;font-size:12px;color:#edf0d6}
+ .agent-session-heading>span{font-size:10px;color:#b9d398}
+ .agent-session-heading i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--agent-accent);margin-right:3px;animation:demo-pulse 2s infinite}
+ .agent-detail .agent-session-task{font-size:13px;color:var(--agent-accent);margin:8px 0}
+ .agent-session-track{height:5px;background:#294936;overflow:hidden;margin-bottom:7px}
+ .agent-session-track>span{display:block;height:100%;width:var(--session-progress);background:var(--agent-accent);position:relative}
+ .agent-session-track>span::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:session-shimmer 2.7s linear infinite}
+ .agent-work-session dl>div{align-items:baseline}
+ .agent-work-session dd{max-width:65%;overflow-wrap:anywhere}
+ .workforce-shell:has(.workforce-demo[data-paused="true"]) .agent-session-track>span::after,.workforce-shell:has(.workforce-demo[data-paused="true"]) .agent-session-heading i{animation-play-state:paused}
+ @keyframes session-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+ @media(prefers-reduced-motion:reduce){.agent-session-track>span::after,.agent-session-heading i{animation:none}}
 </style>
