@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PortfolioCharacter from '../components/PortfolioCharacter.astro';
 
 const projects = [
   { number: '01', name: 'ORION Desktop — Local-First AI Assistant', subtitle: 'Native Windows AI app with streaming, model discovery, and privacy-oriented agent integration', type: 'Desktop software · AI', href: '/projects/orion-desktop', tools: [{ name: 'Rust + Tauri', tone: 'amber' }, { name: 'React', tone: 'blue' }, { name: 'Ollama', tone: 'mint' }] },
@@ -19,10 +20,11 @@ const education = [
 <Layout title="Cain Macias — Business Systems Engineer" description="Enterprise integration, software engineering, and AI automation case studies by Cain Macias.">
 
   <section class="sakura-hero ref-reveal" aria-labelledby="home-heading">
+    <PortfolioCharacter />
     <div class="sakura-hero-content">
       <figure class="sakura-hero-portrait">
         <div class="sakura-portrait-frame">
-          <img src="/profile-pixel.png" alt="Pixel-art portrait of Cain Macias" width="80" height="70" loading="eager" decoding="async" />
+          <img src="/profile.jpg" alt="Cain Macias" width="280" height="320" loading="eager" decoding="async" />
           <svg class="sakura-portrait-flower" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path d="M9 0h6v7h7v6h-6v9h-7v-9H2V7h7z" fill="#e896b5"/><path d="M9 8h6v7H9z" fill="#ffe2c9"/></svg>
         </div>
       </figure>
@@ -226,7 +228,16 @@ const education = [
   :global(html[data-theme="light"]) .sakura-hero-down {color:#254b32}
   :global(html[data-theme="light"]) .sakura-hero-lead strong {color:#386b37}
   @media(prefers-reduced-motion:reduce){.sakura-hero-down{animation:none}}
-  .sakura-portrait-frame {aspect-ratio:8/7;width:clamp(116px,12vw,156px)}
-  .sakura-portrait-frame img {image-rendering:pixelated;object-fit:contain;background:#234d30;object-position:center}
-  @media(max-width:650px){.sakura-portrait-frame{width:112px}}
+
+  .sakura-hero {grid-template-columns:minmax(0,340px) minmax(0,670px);gap:24px;justify-content:center;align-items:center;place-items:center;padding-inline:0}
+  .sakura-hero-content {grid-column:2;grid-row:1}
+  .sakura-hero h1 {font-size:clamp(29px,4.5vw,64px)}
+  @media(min-width:1450px){
+    .sakura-hero {width:min(calc(100vw - 64px),1500px);margin-left:calc((100% - min(100vw - 64px,1500px))/2);grid-template-columns:minmax(260px,340px) minmax(0,670px) minmax(260px,340px);gap:22px}
+  }
+  @media(max-width:900px){
+    .sakura-hero {grid-template-columns:minmax(0,1fr);gap:26px;padding-inline:12px}
+    .sakura-hero-content {grid-column:1;grid-row:1}
+    .sakura-hero h1 {font-size:clamp(29px,6.4vw,64px)}
+  }
 </style>
