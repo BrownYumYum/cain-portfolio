@@ -1,0 +1,119 @@
+---
+/* Public-safe snapshot from the sanitized registry exported 2026-12-01.
+   No live production connection or agent execution. */
+const agents = [
+  {name:'Summit',role:'Chief Executive Officer',parent:null,model:'Opus',tested:false,runs:0,completed:0,color:'#dfc782',glyph:'crown',description:'Reviews agent health, failures, stuck work, pending decisions and spend.',tools:'Team review · run review · system health · activity log',schedule:'Weekday evenings'},
+  {name:'Atlas',role:'Chief Operations Auditor',parent:'Summit',model:'Sonnet',tested:true,runs:57,completed:25,color:'#9dcf91',glyph:'compass',description:'Reviews catalog, pricing and inventory discrepancies. ERP comparison is a designed responsibility; direct agent access to ERP is blocked.',tools:'Website audit · storefront product search · ERP item check (blocked)',schedule:'Weekday mornings'},
+  {name:'Aegis',role:'Security Operations Lead',parent:'Atlas',model:'Sonnet',tested:false,runs:0,completed:0,color:'#91c1d7',glyph:'shield',description:'Reviews audit trails, connection anomalies and agent behavior; escalates incidents to humans.',tools:'Activity log · system health · agent runs',schedule:'Weekday mornings'},
+  {name:'Warden',role:'Security Analyst',parent:'Aegis',model:'Haiku',tested:true,runs:12,completed:5,color:'#a0b5e4',glyph:'shield',description:'Triages security alerts and audit records, then flags issues to Aegis.',tools:'Activity log · system health',schedule:'Every 2 hours'},
+  {name:'Courier',role:'Communications Monitor',parent:'Atlas',model:'Haiku',tested:false,runs:3,completed:0,color:'#e5b98a',glyph:'mail',description:'Identifies unanswered or urgent messages and suggests responders.',tools:'Text message lookup',schedule:'Hourly'},
+  {name:'Dispatch',role:'Senior Service Manager',parent:'Atlas',model:'Opus',tested:false,runs:0,completed:0,color:'#d6aa7e',glyph:'tool',description:'Reviews service ticket triage, assignment, documentation and closure; recommends workflow improvements.',tools:'Service ticket audit · photo and document review · policy review · message lookup',schedule:'Weekday mornings'},
+  {name:'Forge',role:'System Architect',parent:'Atlas',model:'Opus',tested:false,runs:0,completed:0,color:'#e2a08c',glyph:'tool',description:'Monitors integration health, failing syncs and agent reliability; recommends improvements.',tools:'System health · agent runs · activity log · document viewing',schedule:'Weekly'},
+  {name:'Keystone',role:'Senior Project Manager (PDCA & Procedures)',parent:'Atlas',model:'Opus',tested:false,runs:0,completed:0,color:'#b5ca86',glyph:'book',description:'Audits Plan-Do-Check-Act checkpoints against project procedures.',tools:'PDCA audit · policy review · photos and documents · quote lookup',schedule:'Weekday mornings'},
+  {name:'Relay',role:'Phone Operator & Team Status',parent:'Atlas',model:'Sonnet',tested:false,runs:1,completed:0,color:'#c6a3df',glyph:'mail',description:'Reviews call recordings, identifies caller needs and recommends next steps with teammates.',tools:'Call recordings · messages · quote lookup · service tickets · PDCA audit · ERP item check (blocked)',schedule:'Manual'},
+  {name:'Sentinel',role:'Sales Pipeline Watcher',parent:'Atlas',model:'Sonnet',tested:false,runs:3,completed:0,color:'#8ec9bb',glyph:'compass',description:'Flags expiring quotes, missed follow-ups and stale large deals.',tools:'Quote lookup',schedule:'Weekday mornings'},
+  {name:'Vigil',role:'Project & Vision Reviewer',parent:'Atlas',model:'Opus',tested:false,runs:3,completed:0,color:'#dba6c9',glyph:'eye',description:'Reviews job photos and PDFs to assess installation and stage-gate readiness.',tools:'Job photo search · photo and document viewing',schedule:'Weekday mornings'},
+];
+const paths: Record<string,string> = {crown:'M4 5h3v4h4V3h2v6h4V5h3v12H4z',compass:'M10 2h4v3h5v5h3v4h-3v5h-5v3h-4v-3H5v-5H2v-4h3V5h5z M13 7l-5 9 9-5z',shield:'M3 3h18v11h-3v4h-4v4h-4v-4H6v-4H3z',mail:'M2 5h20v14H2z M4 7l8 6 8-6v3l-8 6-8-6z',tool:'M4 3h12v4h-4v4l9 9-3 3-10-10H4z',book:'M2 3h9v17H2z M13 3h9v17h-9z',eye:'M2 10h3V7h4V5h6v2h4v3h3v4h-3v3h-4v2H9v-2H5v-3H2z M10 9v6h4V9z'};
+const groups = [
+  {title:'Executive command',agents:agents.filter(a=>!a.parent)},
+  {title:'Operations command',agents:agents.filter(a=>a.parent==='Summit')},
+  {title:'Specialist team · reports to Atlas',agents:agents.filter(a=>a.parent==='Atlas')},
+  {title:'Security analyst · reports to Aegis',agents:agents.filter(a=>a.parent==='Aegis')},
+];
+---
+<section id="ai-workforce" class="workforce-section ref-simple-section ref-reveal" aria-labelledby="workforce-heading">
+  <div class="ref-section-label"><span class="ref-label-line"></span> AGENT COMPANIONS <span class="ref-label-right">DEC 2026 SNAPSHOT</span></div>
+  <div class="ref-section-heading"><h2 id="workforce-heading">AI workforce</h2><a class="ref-text-link" href="/projects/jeansrs-ops">Architecture ↗</a></div>
+  <div class="workforce-shell">
+    <header class="workforce-intro">
+      <div><p class="workforce-kicker">JEANSRS.OPS // TEAM ROSTER</p><h3>Meet the agents</h3><p>Eleven specialized AI roles designed for enterprise operations, security, communications and project review. Select an agent to inspect its capabilities.</p></div>
+      <span class="workforce-mode">◇ READ-ONLY SHOWCASE</span>
+    </header>
+    <div class="workforce-metrics">
+      <div><strong>11</strong><span>Configured agents</span></div>
+      <div><strong>6</strong><span>Agents with run history</span></div>
+      <div><strong>2</strong><span>With successful runs</span></div>
+      <div><strong>0 / 12</strong><span>Scheduled routines enabled</span></div>
+    </div>
+    {groups.map(group=>
+      <div class="workforce-group">
+        <h4><span aria-hidden="true">◆</span> {group.title}</h4>
+        <div class="workforce-grid">
+          {group.agents.map(a=>
+            <details class="agent-card" style={`--agent-accent:${a.color}`}>
+              <summary>
+                <svg viewBox="0 0 48 54" class="agent-sprite" shape-rendering="crispEdges" aria-hidden="true">
+                  <ellipse cx="24" cy="49" rx="18" ry="3" fill="#091e17"/>
+                  <path d="M10 13h4V7h20v6h4v16h-5v5h-3v9h5v5H13v-5h5v-9h-3v-5h-5z" fill="#132b29" stroke="var(--agent-accent)" stroke-width="1.5"/>
+                  <path d="M15 12h18v16H15z" fill="#29483e"/>
+                  <path d="M17 15h14v10H17z" fill="#0b231b"/>
+                  <path d="M19 18h3v4h-3zM26 18h3v4h-3z" fill="var(--agent-accent)" class="agent-eyes"/>
+                  <path d="M18 32h12v9H18z" fill="#3d5b45"/>
+                  <path d="M21 35h6v3h-6z" fill="var(--agent-accent)"/>
+                  <g transform="translate(30 31) scale(.62)"><rect x="-2" y="-2" width="28" height="28" fill="#173327" stroke="var(--agent-accent)"/><path d={paths[a.glyph]} fill="var(--agent-accent)" fill-rule="evenodd"/></g>
+                </svg>
+                <div class="agent-summary"><strong>{a.name}</strong><span>{a.role}</span><small class:list={['agent-state',a.tested?'tested':'configured']}>{a.tested?'● Tested':'◇ Configured'}</small></div>
+                <span class="agent-expand" aria-hidden="true">+</span>
+              </summary>
+              <div class="agent-detail">
+                <p>{a.description}</p>
+                <dl><div><dt>Model (configured)</dt><dd>Claude {a.model}</dd></div><div><dt>Reports to</dt><dd>{a.parent||'Executive oversight'}</dd></div><div><dt>Recorded runs</dt><dd>{a.runs}</dd></div><div><dt>Completed runs</dt><dd>{a.completed}</dd></div><div><dt>Routine (not enabled)</dt><dd>{a.schedule}</dd></div></dl>
+                <p class="agent-tools"><strong>Configured capabilities</strong><br/>{a.tools}</p>
+                <p class="agent-approval">Human approval · audited delegation · no business-system writes</p>
+              </div>
+            </details>
+          )}
+        </div>
+      </div>
+    )}
+    <div class="workforce-guard"><h4>Guardrails &amp; implementation status</h4><div class="guard-grid"><span>✓ Human approval for every agent</span><span>✓ Audited, one-level delegation</span><span>✓ Run and tool-call audit logging</span><span>✓ Metered budgets and pause switch</span><span>◇ All scheduled routines disabled</span><span>◇ Direct AI access to ERP blocked</span></div><p>Sanitized registry snapshot, December 1, 2026. Configured does not imply successful execution. Tested indicates automated test coverage or a completed run; Atlas and Warden have successful run history. This showcase is not a live control panel and cannot execute agents.</p></div>
+  </div>
+</section>
+<style>
+.workforce-section{scroll-margin-top:88px}
+.workforce-shell{background:linear-gradient(145deg,#173b2b,#0e261c);border:1px solid #74915b;padding:clamp(16px,3vw,26px);color:#eaf0dd;box-shadow:3px 3px 0 #142b20;border-radius:5px}
+.workforce-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.workforce-kicker,.workforce-mode{font:10px 'DM Mono',monospace;letter-spacing:.06em;color:#c4d9a6}
+.workforce-intro h3{font-size:25px;margin:6px 0;color:#fff0cf}
+.workforce-intro p:not(.workforce-kicker){font-size:14px;line-height:1.6;color:#c9d9c4;max-width:620px;margin:0}
+.workforce-mode{white-space:nowrap;border:1px solid #698651;padding:7px 9px}
+.workforce-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:20px 0 24px}
+.workforce-metrics>div{padding:12px;background:#102b20;border:1px solid #486646;display:flex;flex-direction:column;gap:5px}
+.workforce-metrics strong{font:700 25px Inter,system-ui,sans-serif;color:#fff0b8}
+.workforce-metrics span{font-size:12px;color:#c4d6bd}
+.workforce-group{margin:15px 0}
+.workforce-group h4,.workforce-guard h4{font:600 12px 'DM Mono',monospace;color:#b9d398;margin:0 0 9px}
+.workforce-group h4 span{color:#eab0c4;font-size:9px}
+.workforce-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:start}
+.agent-card{min-width:0;border:1px solid #4a6c4b;background:#122f23;border-left:3px solid var(--agent-accent)}
+.agent-card summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px;cursor:pointer;min-height:76px}
+.agent-card summary::-webkit-details-marker{display:none}
+.agent-card summary:focus-visible{outline:2px dashed #eab0c4;outline-offset:3px}
+.agent-card summary:hover{background:#204532}
+.agent-sprite{width:59px;height:66px;flex:none;filter:drop-shadow(2px 2px 0 #0b2118)}
+.agent-card summary:hover .agent-sprite,.agent-card[open] .agent-sprite{animation:agent-bob .8s steps(3,end) infinite}
+.agent-eyes{animation:agent-blink 6s steps(1,end) infinite}
+.agent-summary{display:flex;flex-direction:column;min-width:0;gap:3px;flex:1}
+.agent-summary strong{font:700 17px 'Silkscreen','DM Mono',monospace;color:var(--agent-accent)}
+.agent-summary>span{font-size:13px;line-height:1.35;color:#e8efdc}
+.agent-state{font:10px 'DM Mono',monospace;color:#a9bca3}
+.agent-state.tested{color:#b9e9a1}
+.agent-expand{color:var(--agent-accent);font-size:22px}
+.agent-card[open] .agent-expand{transform:rotate(45deg)}
+.agent-detail{padding:0 12px 12px;border-top:1px solid #486646;font-size:13px;line-height:1.55;color:#d6e1d0}
+.agent-detail p{margin:10px 0}
+.agent-detail dl{margin:0;display:grid;gap:3px}
+.agent-detail dl>div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #36553e;padding:5px 0}
+.agent-detail dt{color:#a6bca3}
+.agent-detail dd{margin:0;text-align:right;color:#f5e7be}
+.agent-tools strong{color:var(--agent-accent)}
+.agent-detail .agent-approval{font-size:11px;color:#b9d398}
+.workforce-guard{border-top:1px solid #59744e;margin-top:20px;padding-top:15px}
+.guard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;color:#c6ddbb;font-size:12px}
+.workforce-guard p{font-size:11px;line-height:1.6;color:#b4c6ad;margin:12px 0 0}
+@keyframes agent-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes agent-blink{0%,45%,49%,100%{opacity:1}46%,48%{opacity:0}}
+@media(max-width:600px){.workforce-intro{flex-direction:column}.workforce-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.workforce-grid,.guard-grid{grid-template-columns:1fr}.workforce-metrics strong{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.agent-card .agent-sprite,.agent-eyes{animation:none!important}}
+</style>
