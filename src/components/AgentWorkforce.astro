@@ -15,6 +15,12 @@ const agents = [
   {name:'Vigil',role:'Project & Vision Reviewer',parent:'Atlas',model:'Opus',tested:false,runs:3,completed:0,color:'#dba6c9',glyph:'eye',description:'Reviews job photos and PDFs to assess installation and stage-gate readiness.',tools:'Job photo search · photo and document viewing',schedule:'Weekday mornings'},
 ];
 const paths: Record<string,string> = {crown:'M4 5h3v4h4V3h2v6h4V5h3v12H4z',compass:'M10 2h4v3h5v5h3v4h-3v5h-5v3h-4v-3H5v-5H2v-4h3V5h5z M13 7l-5 9 9-5z',shield:'M3 3h18v11h-3v4h-4v4h-4v-4H6v-4H3z',mail:'M2 5h20v14H2z M4 7l8 6 8-6v3l-8 6-8-6z',tool:'M4 3h12v4h-4v4l9 9-3 3-10-10H4z',book:'M2 3h9v17H2z M13 3h9v17h-9z',eye:'M2 10h3V7h4V5h6v2h4v3h3v4h-3v3h-4v2H9v-2H5v-3H2z M10 9v6h4V9z'};
+const demoTasks: Record<string,string> = {
+  Summit:'Reviewing team health', Atlas:'Checking sample catalog', Aegis:'Reviewing sample audit events',
+  Warden:'Inspecting sample alerts', Courier:'Prioritizing sample messages', Dispatch:'Reviewing sample service tickets',
+  Forge:'Checking sample integration health', Keystone:'Reviewing sample PDCA checklist', Relay:'Preparing sample call summary',
+  Sentinel:'Reviewing sample quote follow-ups', Vigil:'Reviewing sample installation photos'
+};
 const groups = [
   {title:'Executive command',agents:agents.filter(a=>!a.parent)},
   {title:'Operations command',agents:agents.filter(a=>a.parent==='Summit')},
@@ -24,12 +30,22 @@ const groups = [
 ---
 <section id="ai-workforce" class="workforce-section ref-simple-section ref-reveal" aria-labelledby="workforce-heading">
   <div class="ref-section-label"><span class="ref-label-line"></span> AGENT COMPANIONS <span class="ref-label-right">DEC 2026 SNAPSHOT</span></div>
-  <div class="ref-section-heading"><h2 id="workforce-heading">AI workforce</h2><a class="ref-text-link" href="/projects/jeansrs-ops">Architecture ↗</a></div>
+  <div class="ref-section-heading"><h2 id="workforce-heading">AI workforce</h2><a class="ref-text-link" href="#workforce-guardrails">Safeguards ↓</a></div>
   <div class="workforce-shell">
     <header class="workforce-intro">
-      <div><p class="workforce-kicker">JEANSRS.OPS // TEAM ROSTER</p><h3>Meet the agents</h3><p>Eleven specialized AI roles designed for enterprise operations, security, communications and project review. Select an agent to inspect its capabilities.</p></div>
-      <span class="workforce-mode">◇ READ-ONLY SHOWCASE</span>
+      <div><p class="workforce-kicker">JEANSRS.OPS // TEAM ROSTER</p><h3>Meet the agents</h3><p>Eleven specialized AI roles designed for enterprise operations, security, communications and project review. Explore a simulated work session, then expand any agent to inspect its real configuration.</p></div>
+      <span class="workforce-mode">◇ SIMULATED ACTIVITY</span>
     </header>
+    <agent-work-demo class="workforce-demo" data-paused="false">
+      <div class="demo-header"><div><span class="demo-dot" aria-hidden="true"></span><strong>Workforce at work</strong><small>SIMULATION · SAMPLE TASKS</small></div><button type="button" data-demo-toggle aria-pressed="false">Pause</button></div>
+      <div class="demo-body">
+        <div class="demo-step"><span data-demo-agent>Summit</span><span data-demo-task>Reviewing sample team health</span></div>
+        <div class="demo-track" aria-hidden="true"><div data-demo-progress></div></div>
+        <div class="demo-log" data-demo-log>Demo: review team health before delegating catalog audit.</div>
+      </div>
+      <p class="demo-note">Illustrative task flow only. No live requests, customer records, agent executions or business-system writes.</p>
+    </agent-work-demo>
+    <p class="workforce-snapshot-label">ACTUAL IMPLEMENTATION SNAPSHOT · DEC 1, 2026</p>
     <div class="workforce-metrics">
       <div><strong>11</strong><span>Configured agents</span></div>
       <div><strong>6</strong><span>Agents with run history</span></div>
@@ -53,7 +69,7 @@ const groups = [
                   <path d="M21 35h6v3h-6z" fill="var(--agent-accent)"/>
                   <g transform="translate(30 31) scale(.62)"><rect x="-2" y="-2" width="28" height="28" fill="#173327" stroke="var(--agent-accent)"/><path d={paths[a.glyph]} fill="var(--agent-accent)" fill-rule="evenodd"/></g>
                 </svg>
-                <div class="agent-summary"><strong>{a.name}</strong><span>{a.role}</span><small class:list={['agent-state',a.tested?'tested':'configured']}>{a.tested?'● Tested':'◇ Configured'}</small></div>
+                <div class="agent-summary"><strong>{a.name}</strong><span>{a.role}</span><small class:list={['agent-state',a.tested?'tested':'configured']}>{a.tested?'● Tested':'◇ Configured'}</small><span class="agent-demo-task"><i aria-hidden="true"></i>{demoTasks[a.name]} <em>· demo</em></span></div>
                 <span class="agent-expand" aria-hidden="true">+</span>
               </summary>
               <div class="agent-detail">
@@ -67,9 +83,60 @@ const groups = [
         </div>
       </div>
     )}
-    <div class="workforce-guard"><h4>Guardrails &amp; implementation status</h4><div class="guard-grid"><span>✓ Human approval for every agent</span><span>✓ Audited, one-level delegation</span><span>✓ Run and tool-call audit logging</span><span>✓ Metered budgets and pause switch</span><span>◇ All scheduled routines disabled</span><span>◇ Direct AI access to ERP blocked</span></div><p>Sanitized registry snapshot, December 1, 2026. Configured does not imply successful execution. Tested indicates automated test coverage or a completed run; Atlas and Warden have successful run history. This showcase is not a live control panel and cannot execute agents.</p></div>
+    <div class="workforce-guard" id="workforce-guardrails"><h4>Guardrails &amp; implementation status</h4><div class="guard-grid"><span>✓ Human approval for every agent</span><span>✓ Audited, one-level delegation</span><span>✓ Run and tool-call audit logging</span><span>✓ Metered budgets and pause switch</span><span>◇ All scheduled routines disabled</span><span>◇ Direct AI access to ERP blocked</span></div><p>Sanitized registry snapshot, December 1, 2026. Configured does not imply successful execution. Tested indicates automated test coverage or a completed run; Atlas and Warden have successful run history. This showcase is not a live control panel and cannot execute agents.</p></div>
   </div>
 </section>
+<script>
+  class AgentWorkDemo extends HTMLElement {
+    private interval: number | undefined;
+    private frame = 0;
+    private paused = false;
+    private steps = [
+      ['Summit','Reviewing sample team health','Demo: review team health before delegating catalog audit.'],
+      ['Atlas','Checking sample catalog','Demo: inspect sample product records and flag a mismatch.'],
+      ['Warden','Inspecting sample alerts','Demo: review a sample security event in a scoped child task.'],
+      ['Atlas','Collecting sample findings','Demo: combine the illustrative audit and delegated evidence.'],
+      ['Human reviewer','Reviewing proposed recommendation','Demo: present a recommendation for human review; no write is performed.'],
+      ['Forge','Reviewing sample integration health','Demo: identify a possible reliability improvement for engineering review.'],
+    ];
+    private render() {
+      const step = this.steps[Math.floor(this.frame / 5) % this.steps.length];
+      const agent = this.querySelector('[data-demo-agent]');
+      const task = this.querySelector('[data-demo-task]');
+      const log = this.querySelector('[data-demo-log]');
+      const bar = this.querySelector<HTMLElement>('[data-demo-progress]');
+      if(agent) agent.textContent = step[0];
+      if(task) task.textContent = step[1];
+      if(log) log.textContent = step[2];
+      if(bar) bar.style.width = ((this.frame % 5 + 1) * 20) + '%';
+    }
+    private tick = () => {
+      if(this.paused || document.hidden) return;
+      this.frame = (this.frame + 1) % (this.steps.length * 5);
+      this.render();
+    };
+    private toggle = () => {
+      this.paused = !this.paused;
+      this.dataset.paused = String(this.paused);
+      const button = this.querySelector<HTMLButtonElement>('[data-demo-toggle]');
+      if(button){button.textContent = this.paused ? 'Play' : 'Pause';button.setAttribute('aria-pressed',String(this.paused));}
+      if(this.paused){if(this.interval !== undefined) window.clearInterval(this.interval);this.interval=undefined;}
+      else if(this.interval === undefined) this.interval=window.setInterval(this.tick,1100);
+    };
+    connectedCallback() {
+      this.render();
+      this.querySelector('[data-demo-toggle]')?.addEventListener('click',this.toggle);
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.toggle();
+      else this.interval=window.setInterval(this.tick,1100);
+    }
+    disconnectedCallback() {
+      if(this.interval !== undefined) window.clearInterval(this.interval);
+      this.interval=undefined;
+      this.querySelector('[data-demo-toggle]')?.removeEventListener('click',this.toggle);
+    }
+  }
+  if(!customElements.get('agent-work-demo')) customElements.define('agent-work-demo',AgentWorkDemo);
+</script>
 <style>
 .workforce-section{scroll-margin-top:88px}
 .workforce-shell{background:linear-gradient(145deg,#173b2b,#0e261c);border:1px solid #74915b;padding:clamp(16px,3vw,26px);color:#eaf0dd;box-shadow:3px 3px 0 #142b20;border-radius:5px}
@@ -116,4 +183,30 @@ const groups = [
 @keyframes agent-blink{0%,45%,49%,100%{opacity:1}46%,48%{opacity:0}}
 @media(max-width:600px){.workforce-intro{flex-direction:column}.workforce-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.workforce-grid,.guard-grid{grid-template-columns:1fr}.workforce-metrics strong{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.agent-card .agent-sprite,.agent-eyes{animation:none!important}}
+ .workforce-demo{display:block;margin:19px 0 17px;padding:13px;border:1px solid #58734c;background:#0b251b;border-radius:3px}
+ .demo-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .demo-header>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .demo-header strong{font:600 14px Inter,system-ui,sans-serif;color:#e9f0d5}
+ .demo-header small{font:10px 'DM Mono',monospace;color:#c5b578}
+ .demo-dot{width:8px;height:8px;border-radius:50%;background:#a9d48e;box-shadow:0 0 8px #a9d48e;animation:demo-pulse 1.8s infinite}
+ .demo-header button{border:1px solid #75945f;background:#244831;color:#f0efce;padding:5px 12px;cursor:pointer;font:12px Inter,system-ui,sans-serif}
+ .demo-header button:focus-visible{outline:2px dashed #eab0c4;outline-offset:3px}
+ .demo-body{margin-top:12px;padding:11px;background:#102e21;border:1px solid #385b40}
+ .demo-step{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;color:#dbead2}
+ .demo-step span:first-child{font-weight:700;color:#fff0b8}
+ .demo-track{height:5px;background:#294936;margin:9px 0;overflow:hidden}
+ .demo-track>div{height:100%;width:20%;background:#9bc781;transition:width .4s ease}
+ .demo-log{font:11px/1.55 'DM Mono',monospace;color:#b4d1a9}
+ .demo-note{font-size:11px;color:#b4c6ad;margin:9px 0 0;line-height:1.5}
+ .workforce-snapshot-label{font:10px 'DM Mono',monospace;letter-spacing:.04em;color:#c2d4aa;margin:0}
+ .workforce-metrics{margin-top:9px}
+ .agent-demo-task{font-size:11px!important;color:#b4d5a7!important;line-height:1.4;display:block}
+ .agent-demo-task i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--agent-accent);margin-right:5px;animation:demo-pulse 2.2s infinite}
+ .agent-demo-task em{font-style:normal;color:#a6bba0}
+ .agent-sprite{animation:agent-bob 3.8s steps(3,end) infinite}
+ .agent-card:nth-child(even) .agent-sprite,.agent-card:nth-child(even) .agent-demo-task i{animation-delay:-1.2s}
+ .workforce-shell:has(.workforce-demo[data-paused="true"]) .agent-sprite,.workforce-shell:has(.workforce-demo[data-paused="true"]) .agent-demo-task i,.workforce-demo[data-paused="true"] .demo-dot{animation-play-state:paused}
+ #workforce-guardrails{scroll-margin-top:88px}
+ @keyframes demo-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+ @media(prefers-reduced-motion:reduce){.demo-dot,.agent-demo-task i,.agent-sprite{animation:none!important}.demo-track>div{transition:none}}
 </style>

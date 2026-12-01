@@ -3,6 +3,7 @@ layout: ../../layouts/ProjectLayout.astro
 title: "JEANSRS.OPS — Enterprise Operations Platform"
 description: "A technical case study of an ERP-connected operations platform with catalog synchronization, compliance workflows, and human-approved AI."
 category: "Enterprise systems · Current build"
+showAgentWorkforce: true
 ---
 
 # JEANSRS.OPS
@@ -30,6 +31,8 @@ category: "Enterprise systems · Current build"
     <span>approval queue for consequential AI actions</span>
   </div>
 </div>
+
+[Explore the interactive AI workforce simulation ↓](#ai-workforce)
 
 ## The problem
 

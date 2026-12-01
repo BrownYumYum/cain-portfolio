@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PortfolioCharacter from '../components/PortfolioCharacter.astro';
-import AgentWorkforce from '../components/AgentWorkforce.astro';
 
 const projects = [
   { number: '01', name: 'ORION Desktop — Local-First AI Assistant', subtitle: 'Native Windows AI app with streaming, model discovery, and privacy-oriented agent integration', type: 'Desktop software · AI', href: '/projects/orion-desktop', tools: [{ name: 'Rust + Tauri', tone: 'amber' }, { name: 'React', tone: 'blue' }, { name: 'Ollama', tone: 'mint' }] },
@@ -92,9 +91,14 @@ const education = [
         <div class="ref-system-foot"><span class="ref-online-dot"></span> Human decisions stay in the loop</div>
       </div>
     </a>
+    <a class="workforce-preview" href="/projects/jeansrs-ops#ai-workforce">
+      <div class="preview-team" aria-hidden="true">
+        {['#dfc782','#9dcf91','#91c1d7','#a0b5e4','#dba6c9'].map((color,index)=><svg viewBox="0 0 28 30" style={`--bot-color:${color};--bot-delay:${index * -.4}s`} shape-rendering="crispEdges"><path d="M5 5h18v17H5zM9 2h10v3H9zM9 22h10v5H9z" fill="#183429" stroke="var(--bot-color)"/><path d="M8 10h4v4H8zM16 10h4v4h-4z" fill="var(--bot-color)"/><path d="M11 18h6v2h-6z" fill="var(--bot-color)"/></svg>)}
+      </div>
+      <div class="preview-description"><strong>11 AI agents · Meet the workforce</strong><span>Animated simulation · explore roles, collaboration and safeguards</span></div>
+      <span class="preview-arrow" aria-hidden="true">↗</span>
+    </a>
   </section>
-
-  <AgentWorkforce />
 
   <section class="ref-simple-section ref-reveal" aria-labelledby="projects-heading">
     <div class="ref-section-label"><span class="ref-label-line"></span> SELECTED PROJECTS <span class="ref-label-right">01 — 05</span></div>
@@ -265,4 +269,16 @@ const education = [
     .sakura-portrait-frame {width:106px}
     .sakura-hero h1 {font-size:clamp(28px,7vw,44px)}
   }
+  .workforce-preview{display:flex;align-items:center;gap:15px;padding:12px 15px;margin-top:9px;border:1px solid var(--line);background:rgba(17,45,31,.9);color:#e7f0db;text-decoration:none;border-radius:5px;transition:border-color .2s}
+  .workforce-preview:hover{border-color:#a5c77b;color:#fff1cd}
+  .workforce-preview:focus-visible{outline:2px dashed #eab0c4;outline-offset:3px}
+  .preview-team{display:flex;align-items:center;gap:3px;flex:none}
+  .preview-team svg{width:27px;height:29px;animation:preview-bot-work 2.4s steps(3,end) var(--bot-delay) infinite}
+  .preview-description{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+  .preview-description strong{font:600 14px Inter,system-ui,sans-serif;color:#f4ebd0}
+  .preview-description span{font-size:11px;color:#b8cfad;line-height:1.4}
+  .preview-arrow{font-size:21px;color:#a5c77b}
+  @keyframes preview-bot-work{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
+  @media(max-width:520px){.workforce-preview{gap:10px;padding:10px}.preview-team svg{width:21px;height:24px}.preview-team svg:nth-child(n+4){display:none}}
+  @media(prefers-reduced-motion:reduce){.preview-team svg{animation:none}}
 </style>

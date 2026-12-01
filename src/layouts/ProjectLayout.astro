@@ -1,11 +1,13 @@
 ---
 import Layout from './Layout.astro';
+import AgentWorkforce from '../components/AgentWorkforce.astro';
 
 interface Props {
   frontmatter: {
     title?: string;
     description?: string;
     category?: string;
+    showAgentWorkforce?: boolean;
   };
 }
 
@@ -24,6 +26,8 @@ const category = frontmatter?.category ?? 'Systems & software';
     <p class="case-study-kicker">CASE STUDY <span aria-hidden="true">/</span> {category}</p>
     <slot />
   </article>
+
+  {frontmatter?.showAgentWorkforce === true && <AgentWorkforce />}
 
   <aside class="case-study-next" aria-label="More projects">
     <div>
