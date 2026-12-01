@@ -145,7 +145,7 @@ const stats = [
   if (!customElements.get('portfolio-character')) customElements.define('portfolio-character',PortfolioCharacter);
 </script>
 <style>
-  .character-panel {display:block;grid-column:1;grid-row:1;width:100%;max-width:340px;text-align:left;color:#e8edcf;font-family:'DM Mono',monospace;position:relative;padding:13px 12px 10px;background:linear-gradient(145deg,rgba(18,49,34,.95),rgba(9,28,21,.94));border:1px solid #85a465;box-shadow:0 0 0 3px #203b29,4px 5px 0 #10251a;align-self:center}
+  .character-panel {display:block;grid-column:1;grid-row:1;width:100%;max-width:340px;text-align:left;color:#e8edcf;font-family:'DM Mono',monospace;position:relative;padding:13px 12px 10px;background:linear-gradient(145deg,rgba(18,49,34,.95),rgba(9,28,21,.94));border:1px solid #85a465;box-shadow:0 0 0 3px #203b29,4px 5px 0 #10251a;align-self:start}
   .character-heading {display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:9px;letter-spacing:.08em;color:#c4d9a6;padding-bottom:9px;border-bottom:1px solid #466446}
   .character-indicator {color:#add38d;font-size:9px;letter-spacing:0;white-space:nowrap}
   .character-main {display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:9px;align-items:center;margin:10px 0}
@@ -185,16 +185,16 @@ const stats = [
   :global(html[data-theme="light"]) .character-panel {box-shadow:0 0 0 3px #acc18b,4px 5px 0 #8fa879}
   @media(max-width:900px){.character-panel{grid-column:1;grid-row:2;max-width:340px;margin:0 auto}}
   @media(prefers-reduced-motion:reduce){.character-panel *{animation:none!important;transition:none!important}}
-  .character-panel {max-width:408px;padding:16px 15px 12px}
-  .character-main {grid-template-columns:minmax(0,47%) minmax(0,1fr);gap:12px;margin:12px 0}
-  .character-stage {padding:52px 0 8px}
+  .character-panel {max-width:408px;padding:13px 15px 10px}
+  .character-main {grid-template-columns:minmax(0,47%) minmax(0,1fr);gap:12px;margin:7px 0}
+  .character-stage {padding:40px 0 4px}
   .character-sprite {max-height:255px}
   .character-heading,.character-indicator {font-size:10px}
   .character-name {font-size:23px}
   .character-class {font-size:9px}
   .character-stats dt {font-size:11px}
   .character-stats dd {font-size:12px}
-  .character-stats>div {padding:5px 0}
+  .character-stats>div {padding:4px 0}
   .character-status {font-size:11px;min-height:34px}
   .character-dialogue {
     position:absolute;top:0;left:50%;transform:translateX(-50%) translateY(5px);
@@ -217,4 +217,6 @@ const stats = [
   @keyframes character-mouth-open {0%,100%{opacity:0}50%{opacity:1}}
   @media(max-width:900px){.character-panel{max-width:390px}}
   @media(max-width:420px){.character-main{gap:8px}.character-stats dt{font-size:10px}.character-stats dd{font-size:11px}.character-dialogue{font-size:9px}}
+  @media(min-width:901px){.character-panel{margin-top:clamp(30px,5vh,54px)}}
+  @media(max-width:900px){.character-panel{margin:0 auto}}
 </style>
