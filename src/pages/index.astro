@@ -134,6 +134,12 @@ const education = [
         <i style="--x:34%;--t:18s;--delay:-2s;--drift:64px;--size:6px"></i>
     </div>
     <div class="sakura-hero-content">
+      <figure class="sakura-hero-portrait">
+        <div class="sakura-portrait-frame">
+          <img src="/profile.jpg" alt="Cain Macias" width="280" height="320" loading="eager" decoding="async" />
+          <svg class="sakura-portrait-flower" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path d="M9 0h6v7h7v6h-6v9h-7v-9H2V7h7z" fill="#e896b5"/><path d="M9 8h6v7H9z" fill="#ffe2c9"/></svg>
+        </div>
+      </figure>
       <p class="sakura-hero-eyebrow">&lt; Business Systems Engineer /&gt;</p>
       <h1 id="home-heading">Cain Macias</h1>
       <div class="sakura-hero-divider" aria-hidden="true"><span></span><svg viewBox="0 0 24 24" width="25" height="25" shape-rendering="crispEdges"><path d="M9 0h6v7h7v6h-6v9h-7v-9H2V7h7z" fill="#e896b5"/><path d="M9 8h6v7H9z" fill="#ffe2c9"/></svg><span></span></div>
@@ -321,4 +327,29 @@ const education = [
   .news-microsoft-symbol {font-size:25px;font-weight:700;letter-spacing:.05em;line-height:1}
   .news-microsoft-submark {font-size:8px;letter-spacing:.04em;color:#bfd89c}
   @media(max-width:410px){.news-microsoft-mark{flex-basis:82px;height:82px}.news-microsoft-symbol{font-size:21px}.news-microsoft-submark{font-size:7px}}
+
+  .sakura-hero-portrait {margin:0 auto 17px;width:max-content;position:relative}
+  .sakura-portrait-frame {
+    position:relative;width:clamp(100px,10vw,132px);
+    aspect-ratio:7/8;padding:4px;background:#203e2b;
+    border:2px solid #b5d294;
+    box-shadow:0 0 0 3px #183c29,5px 5px 0 #0d2a1d,0 0 26px rgba(185,215,144,.20);
+  }
+  .sakura-portrait-frame img {
+    display:block;width:100%;height:100%;object-fit:cover;
+    object-position:center 30%;border:1px solid #8aaa73;
+  }
+  .sakura-portrait-frame::before,.sakura-portrait-frame::after {
+    content:"";position:absolute;width:12px;height:12px;pointer-events:none;
+    border-color:#f1b1c6;border-style:solid;
+  }
+  .sakura-portrait-frame::before {top:-5px;left:-5px;border-width:3px 0 0 3px}
+  .sakura-portrait-frame::after {bottom:-5px;right:-5px;border-width:0 3px 3px 0}
+  .sakura-portrait-flower {position:absolute;right:-12px;top:-9px;filter:drop-shadow(2px 2px 0 #19392b)}
+  .sakura-hero {min-height:clamp(565px,57vw,700px)}
+  @media(max-width:650px){
+    .sakura-hero {min-height:560px;padding-top:34px}
+    .sakura-portrait-frame {width:94px}
+    .sakura-hero-portrait {margin-bottom:15px}
+  }
 </style>
