@@ -107,6 +107,14 @@
     </div>
   <div class="sakura-hero-shade" aria-hidden="true"></div>
   <!-- Original wildlife sprites, separately anchored to avoid viewport cropping and dimming. -->
+  <svg class="forest-mobile-scene" viewBox="0 0 360 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+    <g fill="#244735" opacity=".65"><path d="M12 0h15v360H12zM54 0h11v310H54zM105 0h17v345h-17zM245 0h13v325h-13zM301 0h19v365h-19zM344 0h13v340h-13z"/><path d="M0 98h56v15H0zM78 155h54v14H78zM225 89h64v16h-64zM280 172h80v16h-80z"/></g>
+    <path d="M0 368h73v-13h82v15h97v-12h108v162H0z" fill="#2c5034" opacity=".65"/>
+    <path d="M0 426h80v-10h97v13h83v-12h100v103H0z" fill="#3a5b39" opacity=".55"/>
+    <g fill="#775048"><path d="M0 18h34v17h35v12h30v9H62V44H28V32H0zM360 14h-32v17h-28v14h-32v8h40V40h28V28h24z"/></g>
+    <g fill="#d58ba7" opacity=".9"><path d="M8 8h16v6h8v13h-8v8H8v-8H0V14h8zM43 25h14v5h7v12h-7v8H43v-8h-7V30h7zM79 40h12v5h6v10h-6v6H79v-6h-6V45h6zM330 8h16v6h8v13h-8v8h-16v-8h-8V14h8zM300 28h14v5h7v12h-7v8h-14v-8h-7V33h7z"/></g>
+    <g fill="#f7c1d2"><path d="M12 15h9v12h-9zM46 32h8v10h-8zM333 15h9v12h-9zM303 35h8v10h-8z"/><rect x="35" y="118" width="4" height="4"/><rect x="310" y="149" width="4" height="5"/><rect x="65" y="280" width="3" height="4"/><rect x="287" y="310" width="4" height="4"/></g>
+  </svg>
   <div class="forest-wildlife" aria-hidden="true">
     <svg class="forest-deer" viewBox="0 0 102 90" shape-rendering="crispEdges" focusable="false">
       <ellipse cx="48" cy="76" rx="39" ry="5" fill="#10291c" opacity=".55"/>
@@ -203,4 +211,15 @@
   @media(max-width:1100px){.forest-deer,.forest-rabbit{opacity:.72}.forest-deer{width:clamp(84px,12vw,140px);left:4px;bottom:13px}.forest-rabbit{width:clamp(58px,8vw,90px);right:4px;bottom:8px}}
   @media(max-width:650px){.forest-deer,.forest-rabbit{opacity:.62}.forest-deer{width:84px}.forest-rabbit{width:60px}}
   @media(prefers-reduced-motion:reduce){.pixel-deer-head,.pixel-rabbit-nibble{animation:none}}
+  .forest-mobile-scene{display:none}
+  @media(max-width:768px){
+    .site-forest-world{position:absolute;inset:0;background:linear-gradient(180deg,#122f22 0,#1c3e29 620px,#10291e 1250px);overflow:hidden}
+    .sakura-hero-scene,.sakura-hero-petals,.sakura-hero-shade,.site-forest-firefly{display:none!important}
+    .forest-mobile-scene{display:block;position:absolute;top:0;left:0;width:100%;height:clamp(440px,145vw,650px);opacity:.66}
+    .forest-wildlife{height:clamp(440px,145vw,650px);bottom:auto}
+    .forest-deer,.forest-rabbit{filter:none;opacity:.75}
+    .pixel-deer-head,.pixel-rabbit-nibble{animation:none}
+    :global(html[data-theme="light"]) .site-forest-world{background:linear-gradient(#f2f5e5,#dce9cb 650px,#f0f4e8 1250px)}
+    :global(html[data-theme="light"]) .forest-mobile-scene{opacity:.25}
+  }
 </style>

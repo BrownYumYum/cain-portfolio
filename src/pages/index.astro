@@ -145,7 +145,7 @@ const education = [
 </Layout>
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+
   .sakura-hero {
     position:relative;
     margin:0 0 18px;min-height:0;
@@ -281,4 +281,11 @@ const education = [
   @keyframes preview-bot-work{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
   @media(max-width:520px){.workforce-preview{gap:10px;padding:10px}.preview-team svg{width:21px;height:24px}.preview-team svg:nth-child(n+4){display:none}}
   @media(prefers-reduced-motion:reduce){.preview-team svg{animation:none}}
+  @media(max-width:768px){
+    .sakura-hero h1{font-family:system-ui,sans-serif;letter-spacing:-.045em}
+    .sakura-hero-content{width:100%;min-width:0;text-shadow:none}
+    .sakura-hero-down,.preview-team svg{animation:none}
+    .sakura-hero-portrait{margin:0}
+    .news-card{min-width:0;overflow-wrap:anywhere}
+  }
 </style>

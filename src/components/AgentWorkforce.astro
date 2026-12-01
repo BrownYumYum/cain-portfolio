@@ -140,7 +140,7 @@ const groups = [
     connectedCallback() {
       this.render();
       this.querySelector('[data-demo-toggle]')?.addEventListener('click',this.toggle);
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.toggle();
+      if(window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px)').matches) this.toggle();
       else this.interval=window.setInterval(this.tick,1100);
     }
     disconnectedCallback() {
@@ -237,4 +237,10 @@ const groups = [
  .workforce-shell:has(.workforce-demo[data-paused="true"]) .agent-session-track>span::after,.workforce-shell:has(.workforce-demo[data-paused="true"]) .agent-session-heading i{animation-play-state:paused}
  @keyframes session-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
  @media(prefers-reduced-motion:reduce){.agent-session-track>span::after,.agent-session-heading i{animation:none}}
+ @media(max-width:768px){
+   .agent-sprite,.agent-eyes,.agent-demo-task i,.agent-session-heading i,.agent-session-track>span::after{animation:none!important;filter:none}
+   .workforce-shell{box-shadow:none}
+   .agent-card summary{min-width:0}
+   .agent-summary{overflow-wrap:anywhere}
+ }
 </style>

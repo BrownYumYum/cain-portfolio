@@ -129,7 +129,7 @@ const stats = [
       this.dialogue = this.querySelector('[data-character-dialogue]');
       this.button?.addEventListener('click',this.onClick);
       this.button?.addEventListener('pointerenter',this.onEnter);
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px)').matches) {
         this.idleTimer = window.setInterval(() => {
           if (this.dataset.action === 'idle' && !document.hidden) this.perform('typing','Writing code...',2600);
         },11000);
@@ -238,4 +238,11 @@ const stats = [
   @media(max-width:1100px){.character-panel{grid-column:1 / -1;grid-row:2;max-width:460px;margin:0 auto}}
   @media(max-width:600px){.character-panel{grid-column:1;grid-row:3;max-width:460px}.character-stats dt{font-size:12px}.character-stats dd{font-size:16px}.character-heading,.character-indicator{font-size:10px}}
   @media(max-width:370px){.character-main{grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:8px}.character-stats dt{font-size:11px}.character-stats dd{font-size:15px}}
+  @media(max-width:768px){
+    .character-panel{box-shadow:0 0 0 1px #456346}
+    .character-stage{padding-top:28px}
+    .character-sprite{max-height:210px;filter:none}
+    .character-panel[data-action="idle"] .character-body,.character-panel .character-eyes{animation:none}
+    .character-panel .character-dialogue{transition:none}
+  }
 </style>
