@@ -1,6 +1,9 @@
 <!-- Lightweight, hand-drawn pixel-art campsite. All artwork is vector; no external assets. -->
 <figure class="orion-campsite" aria-label="ORION, a small cream-colored robot with a golden guide halo, sitting beside a campfire in the forest">
-  <svg class="orion-camp-art" viewBox="0 80 240 186" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  <div class="orion-speech-slot" aria-hidden="true">
+    <div class="orion-speech is-speaking" data-orion-speech>Welcome, traveler! ✦</div>
+  </div>
+  <svg class="orion-camp-art" viewBox="12 26 222 240" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
     <defs>
 
       <radialGradient id="orion-camp-glow"><stop stop-color="#e5a74d" stop-opacity=".5"/><stop offset="1" stop-color="#e5a74d" stop-opacity="0"/></radialGradient>
@@ -8,12 +11,15 @@
     </defs>
     <!-- Transparent ground-level sprite: the surrounding forest belongs to OrionNightForest. -->
     <ellipse cx="117" cy="239" rx="100" ry="24" fill="url(#orion-camp-glow)" shape-rendering="auto"/>
-    <!-- Stump supporting ORION. -->
+    <!-- Stump supporting the larger ORION. -->
+    <g transform="translate(164 208) scale(1.20 1) translate(-164 -208)">
     <ellipse cx="166" cy="239" rx="40" ry="8" fill="#101d17" opacity=".7"/>
     <path d="M137 213h57v25h-8v9h-43v-8h-6z" fill="#553b2c"/>
     <path d="M144 218h8v22h-8zM160 216h6v28h-6zM177 219h7v21h-7z" fill="#8c6540"/>
     <path d="M136 208h7v-5h45v5h8v10h-8v5h-45v-5h-7z" fill="#bf9560"/>
     <path d="M146 210h38v6h-38z" fill="#88653d"/><path d="M153 211h24v3h-24z" fill="#e2b877"/>
+    </g>
+    <g transform="translate(164 208) scale(1.5) translate(-164 -208)">
     <!-- Guide halo behind robot. -->
     <g class="orion-halo" fill="none" stroke="#e8bd60" stroke-width="2">
       <path d="M153 103h22v4h11v6h8v9h5v10h4v17h-4v11h-5v9h-8v6h-11v4h-22v-4h-11v-6h-8v-9h-5v-11h-4v-17h4v-10h5v-9h8v-6h11z" stroke-dasharray="7 4"/>
@@ -39,6 +45,7 @@
       <path d="M161 159h8v2h-8z" fill="#87b86f"/>
       <path d="M132 141h8v17h-8zM188 141h8v17h-8z" fill="#82958d"/><path d="M134 145h4v8h-4zM190 145h4v8h-4z" fill="#d9e6a1"/>
     </g>
+    </g>
     <!-- Campfire on the ground beside ORION. -->
     <ellipse class="orion-fire-glow" cx="74" cy="231" rx="70" ry="48" fill="url(#orion-camp-glow)" shape-rendering="auto"/>
     <g fill="#7b8474"><path d="M43 236h12v-6h10v6h18v-4h12v5h12v9H95v5H54v-5H43z"/></g>
@@ -57,6 +64,48 @@
   </svg>
   <figcaption class="orion-camp-caption"><span>✦ THE GUIDE'S CAMP</span><strong>ORION</strong><small>Find your way through my engineering journey.</small></figcaption>
 </figure>
+<script>
+  const bubble = document.querySelector<HTMLElement>('[data-orion-speech]');
+  if (bubble && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const lines = [
+      "Welcome, traveler! ✦",
+      "Make yourself at home by the fire.",
+      "Curious about the AI workforce?",
+      "Every build has a story.",
+      "Ask me about enterprise integrations!",
+      "The best systems begin with a good question.",
+      "Want to explore the JEANSRS.OPS project?",
+      "I can tell you about MCP and AI agents.",
+      "Take a look at the suggested questions.",
+      "A little curiosity goes a long way.",
+      "The campfire's warm. Ready to explore?",
+      "Ask me about the journey into engineering.",
+      "Good engineering starts with understanding the problem."
+    ];
+    let previous = 0;
+    let timer: number | undefined;
+    function cycle() {
+      if (!bubble || document.hidden) return;
+      bubble.classList.remove('is-speaking');
+      timer = window.setTimeout(() => {
+        if (!bubble || document.hidden) return;
+        const choices = lines.map((_,i)=>i).filter(i=>i!==previous);
+        previous = choices[Math.floor(Math.random()*choices.length)];
+        bubble.textContent = lines[previous];
+        bubble.classList.add('is-speaking');
+        timer = window.setTimeout(cycle, 6500 + Math.random()*3000);
+      }, 3200 + Math.random()*2200);
+    }
+    function resume() {
+      if(timer !== undefined) window.clearTimeout(timer);
+      if(!document.hidden && bubble){bubble.classList.add('is-speaking');timer=window.setTimeout(cycle,6500);}
+    }
+    resume();
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pagehide',()=>{if(timer!==undefined)window.clearTimeout(timer);},{once:true});
+    window.addEventListener('pageshow',resume);
+  }
+</script>
 <style>
 .orion-campsite{position:relative;min-width:0;margin:0;background:#0a211a;border:1px solid #8b9c62;box-shadow:0 0 0 3px #122e20,0 0 0 4px #37523a;overflow:hidden;border-radius:4px}
 .orion-camp-art{width:100%;height:auto;display:block;image-rendering:pixelated}
@@ -89,4 +138,25 @@
 }
 @media(max-width:1040px){.orion-campsite{background:transparent;gap:8px}.orion-camp-caption{padding:8px}.orion-camp-art{max-width:245px}}
 @media(max-width:768px){.orion-camp-art{width:48%;max-width:190px}.orion-camp-caption small{font-size:12px}}
+/* Larger campsite guide and automatic RPG dialogue. */
+.orion-speech-slot{width:100%;min-height:62px;display:flex;justify-content:flex-end;align-items:flex-end;padding:0 5% 8px;pointer-events:none}
+.orion-speech{position:relative;max-width:100%;min-width:120px;background:#e7edcf;color:#203827;border:2px solid #8ca66e;box-shadow:3px 3px 0 #0c2018;padding:9px 12px;font:600 13px/1.4 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+.orion-speech::after{content:"";position:absolute;width:11px;height:11px;right:26%;bottom:-7px;background:#e7edcf;border-right:2px solid #8ca66e;border-bottom:2px solid #8ca66e;transform:rotate(45deg)}
+.orion-speech:not(.is-speaking){opacity:0}
+.orion-speech.is-speaking{animation:camp-speech-in .24s ease-out both}
+@keyframes camp-speech-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1041px){
+  .orion-campsite{align-self:center;margin-top:30px;margin-bottom:0}
+  .orion-camp-caption{padding-top:8px}
+  .orion-speech-slot{min-height:74px;padding-right:3%}
+}
+@media(max-width:1040px){
+  .orion-campsite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;align-items:center}
+  .orion-speech-slot{grid-column:1;grid-row:1;min-height:62px;padding:0 3px 7px}
+  .orion-camp-art{grid-column:1;grid-row:2;width:100%;max-width:235px;max-height:220px;justify-self:center}
+  .orion-camp-caption{grid-column:2;grid-row:1 / 3}
+  .orion-speech{font-size:12px;padding:8px}
+}
+@media(max-width:768px){.orion-camp-art{max-height:185px}.orion-speech-slot{min-height:68px}.orion-speech.is-speaking{animation:none}}
+@media(prefers-reduced-motion:reduce){.orion-speech:not(.is-speaking){opacity:1}.orion-speech{animation:none!important}}
 </style>
