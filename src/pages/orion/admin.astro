@@ -15,7 +15,7 @@ import Layout from '../../layouts/Layout.astro';
       <div class="admin-stats"><div><strong id="active-count">—</strong><span>Active codes</span></div><div><strong id="used-count">—</strong><span>Questions reserved</span></div><div><strong id="remaining-count">—</strong><span>Available questions</span></div></div>
       <div class="admin-panel">
         <h2>Generate access code</h2><p>Use a company or recruiting label. Avoid sensitive personal information.</p>
-        <form id="admin-create-form" class="admin-create"><div><label for="code-label">Label</label><input id="code-label" maxlength="100" required placeholder="Recruiting contact"/></div><div><label for="code-days">Valid for (days)</label><input id="code-days" type="number" min="1" max="90" value="30" required/></div><div><label for="code-limit">Question allowance</label><input id="code-limit" type="number" min="1" max="500" value="50" required/></div><div class="welcome-settings"><label for="code-display-name">Visitor display name (optional)</label><input id="code-display-name" maxlength="80" placeholder="e.g. Natalie"/><label for="code-welcome-message">Custom welcome message (optional)</label><textarea id="code-welcome-message" maxlength="500" rows="3" placeholder="Thank you for taking the time to explore my work."></textarea><p>Only the code holder sees these fields. Leave blank for a generic welcome. The internal label stays private.</p></div><button type="submit">Generate code</button></form>
+        <form id="admin-create-form" class="admin-create"><div><label for="code-label">Label</label><input id="code-label" maxlength="100" required placeholder="Recruiting contact"/></div><div><label for="code-days">Valid for (days)</label><input id="code-days" type="number" min="1" max="90" value="30" required/></div><div><label for="code-limit">Question allowance</label><input id="code-limit" type="number" min="1" max="500" value="50" required/></div><div class="welcome-settings"><label for="code-display-name">Visitor display name (optional)</label><input id="code-display-name" maxlength="80" placeholder="e.g. Natalie"/><label for="code-template">Welcome template</label><select id="code-template"><option value="recruiter">Recruiter · professional</option><option value="referral">Referral · personal thank-you</option><option value="interview">Hiring manager · technical review</option><option value="networking">Networking · friendly</option><option value="general">General portfolio visitor</option><option value="default">ORION default · no custom message</option><option value="custom">Write my own message</option></select><label for="code-welcome-message">Welcome message (editable)</label><textarea id="code-welcome-message" maxlength="500" rows="4" placeholder="Choose a template or write your own message."></textarea><p>Templates automatically use the visitor display name. Edit the message to make it your own. Only the code holder sees these fields; the internal label stays private.</p></div><button type="submit">Generate code</button></form>
         <div id="new-code-panel" class="admin-new-code" hidden><strong>Copy this code now. It cannot be recovered later.</strong><output id="new-code"></output><button id="copy-code" type="button">Copy access code</button><button id="clear-code" type="button">Hide code</button><p id="copy-feedback" role="status"></p></div>
       </div>
       <section class="admin-panel"><h2>Issued codes</h2><p>Revocation blocks new AI requests; a running request may finish. Failed AI requests count toward the allowance.</p><div id="admin-codes" class="admin-codes"></div></section>
@@ -28,6 +28,37 @@ import Layout from '../../layouts/Layout.astro';
   const login=$('admin-login'),dashboard=$('admin-dashboard'),error=$('admin-error'),password=$<HTMLInputElement>('admin-password');
   const label=$<HTMLInputElement>('code-label'),days=$<HTMLInputElement>('code-days'),limit=$<HTMLInputElement>('code-limit');
   const displayName=$<HTMLInputElement>('code-display-name'),welcomeMessage=$<HTMLTextAreaElement>('code-welcome-message');
+  const welcomeTemplates=[
+    {value:'recruiter',label:'Recruiter · professional'},
+    {value:'referral',label:'Referral · personal thank-you'},
+    {value:'interview',label:'Hiring manager · technical review'},
+    {value:'networking',label:'Networking · friendly'},
+    {value:'general',label:'General portfolio visitor'},
+    {value:'default',label:'ORION default · no custom message'},
+    {value:'custom',label:'Write my own message'},
+  ];
+  function templateMessage(template:string,visitor:string){
+    const name=visitor.trim().slice(0,80);
+    const who=name?', '+name:'';
+    switch(template){
+      case 'recruiter':return 'Thank you'+who+', for taking the time to learn more about me. Feel free to ask ORION about my professional experience, technical skills, projects, education, or qualifications. I appreciate your consideration!';
+      case 'referral':return 'Thank you'+who+', for your support and for taking the time to explore my work. I truly appreciate your help and the opportunity to connect. Feel free to ask ORION anything about my background, projects, and career journey.';
+      case 'interview':return 'Thank you'+who+', for reviewing my portfolio. ORION can walk you through my software engineering projects, technical decisions, system integrations, AI workflows, and hands-on experience. I look forward to discussing how I can contribute to your team.';
+      case 'networking':return 'Glad to connect'+who+'! Welcome to my portfolio. Feel free to explore my work and ask ORION about my journey, technology interests, or current projects. Thanks for stopping by!';
+      case 'general':return 'Thanks for visiting'+who+'! ORION is my portfolio guide. Ask about my projects, professional experience, credentials, or what I am currently learning. Enjoy exploring!';
+      default:return '';
+    }
+  }
+  function bindWelcomeTemplate(select:HTMLSelectElement,name:HTMLInputElement,message:HTMLTextAreaElement){
+    const apply=()=>{if(select.value!=='custom')message.value=templateMessage(select.value,name.value);};
+    select.addEventListener('change',apply);
+    name.addEventListener('input',apply);
+    message.addEventListener('input',()=>{select.value='custom';});
+    apply();
+    return apply;
+  }
+  const templateSelect=$<HTMLSelectElement>('code-template');
+  const applyCreateTemplate=bindWelcomeTemplate(templateSelect,displayName,welcomeMessage);
   const codePanel=$('new-code-panel'),codeOutput=$('new-code'),list=$('admin-codes');
   let busy=false;
   function clearCode(){codeOutput.textContent='';codePanel.hidden=true;$('copy-feedback').textContent='';}
@@ -60,8 +91,12 @@ import Layout from '../../layouts/Layout.astro';
         const details=el('details','','welcome-editor'),summary=el('summary','Personalize welcome'),form=el('form');
         const nameLabel=el('label','Visitor display name'),nameInput=el('input');nameInput.id='name-'+c.id;nameLabel.htmlFor=nameInput.id;nameInput.maxLength=80;nameInput.value=c.displayName||'';
         const welcomeLabel=el('label','Custom welcome message'),welcomeInput=el('textarea');welcomeInput.id='welcome-'+c.id;welcomeLabel.htmlFor=welcomeInput.id;welcomeInput.maxLength=500;welcomeInput.rows=3;welcomeInput.value=c.welcomeMessage||'';
+        const templateLabel=el('label','Welcome template'),templatePicker=el('select');templatePicker.id='template-'+c.id;templateLabel.htmlFor=templatePicker.id;
+        for(const template of welcomeTemplates){const option=el('option',template.label);option.value=template.value;templatePicker.append(option);}
+        templatePicker.value='custom';
+        bindWelcomeTemplate(templatePicker,nameInput,welcomeInput);
         const save=el('button','Save welcome');save.type='submit';
-        form.append(nameLabel,nameInput,welcomeLabel,welcomeInput,el('p','These fields are shown only to visitors using this code. Leave blank for the default greeting.'),save);
+        form.append(nameLabel,nameInput,templateLabel,templatePicker,welcomeLabel,welcomeInput,el('p','Choose a template to replace the message, or edit it manually. These fields are shown only to this code holder.'),save);
         form.addEventListener('submit',e=>{e.preventDefault();void run(async()=>{await api('personalize',{id:c.id,displayName:nameInput.value,welcomeMessage:welcomeInput.value});await refresh();});});
         details.append(summary,form);item.append(details);
       }
@@ -80,7 +115,7 @@ import Layout from '../../layouts/Layout.astro';
     if(check.authenticated!==true){embedNotice.hidden=false;throw Error(framed?'Your password was accepted, but the browser blocked the secure session cookie because this page is shown inside another site. Open the Access Manager in a new tab and sign in there.':'Your password was accepted, but the browser did not keep the secure session cookie. Allow cookies for this site (or leave private browsing), then sign in again.');}
     access(true);await refresh();
   }finally{password.value='';}});});
-  $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber,displayName:displayName.value,welcomeMessage:welcomeMessage.value});codeOutput.textContent=data.code;codePanel.hidden=false;label.value='';displayName.value='';welcomeMessage.value='';await refresh();});});
+  $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber,displayName:displayName.value,welcomeMessage:welcomeMessage.value});codeOutput.textContent=data.code;codePanel.hidden=false;label.value='';displayName.value='';templateSelect.value='recruiter';applyCreateTemplate();await refresh();});});
   $('copy-code').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeOutput.textContent||'');$('copy-feedback').textContent='Copied.';}catch{$('copy-feedback').textContent='Select the displayed code and copy it manually.';}});
   $('clear-code').addEventListener('click',clearCode);
   $('admin-refresh').addEventListener('click',()=>void run(refresh));
@@ -130,6 +165,8 @@ import Layout from '../../layouts/Layout.astro';
 
 .welcome-settings{grid-column:1/-1;display:grid;gap:7px}
 .welcome-settings p{margin:0;font-size:12px}
+.access-manager select,.admin-codes :global(.welcome-editor select){width:100%;min-width:0;box-sizing:border-box;background:#091f17;border:1px solid #6c8a58;color:#edf1dc;padding:11px;border-radius:4px;font:16px system-ui;color-scheme:dark}
+.access-manager select:focus-visible,.admin-codes :global(.welcome-editor select:focus-visible){outline:2px solid #d4e8ab;outline-offset:3px}
 .access-manager textarea,.admin-codes :global(.welcome-editor input),.admin-codes :global(.welcome-editor textarea){width:100%;min-width:0;box-sizing:border-box;background:#091f17;border:1px solid #6c8a58;color:#edf1dc;padding:10px;border-radius:4px;font:16px system-ui}
 .access-manager textarea,.admin-codes :global(.welcome-editor textarea){resize:vertical}
 .admin-codes :global(.welcome-editor){margin-top:12px;border-top:1px solid #486b43;padding-top:10px}
