@@ -1,24 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import OrionCampfire from '../components/OrionCampfire.astro';
 const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS.OPS.", "What is his experience with MCP?", "How does he approach legacy ERP integration?", "What is his educational background?", "Is he open to relocation?"];
 ---
 <Layout title="Ask ORION — Cain Macias" description="Private AI guide to my public engineering portfolio and professional experience.">
   <section class="orion-page" aria-labelledby="orion-title">
     <header class="orion-intro">
-      <svg class="orion-mascot" viewBox="0 0 80 80" aria-hidden="true" shape-rendering="crispEdges">
-        <path d="M38 4h4v9h-4z" fill="#dbe9a8"/><path d="M34 0h12v5H34z" fill="#f4d58c"/>
-        <path d="M18 13h44v5h6v36h-6v6H18v-6h-6V18h6z" fill="#b8c4a5" stroke="#78925e" stroke-width="2"/>
-        <path d="M20 20h40v31H20z" fill="#102a22"/><path class="orion-eyes" d="M27 28h7v12h-7zM46 28h7v12h-7z" fill="#c4ef8d"/>
-        <path d="M35 45h10v3H35z" fill="#a5c878"/><path d="M25 60h30v15H25zM15 65h10v9H15zM55 65h10v9H55z" fill="#9eb394"/>
-        <path d="M40 62l6 6-6 6-6-6z" fill="#e4d087"/>
-      </svg>
+      <span class="orion-guide-mark" aria-hidden="true">✦</span>
+
       <div><p class="orion-kicker">PRIVATE PORTFOLIO ASSISTANT</p><h1 id="orion-title">Ask ORION</h1><p>An interactive guide to my engineering projects, technical experience and professional journey.</p></div>
     </header>
     <div class="orion-grid">
+      <OrionCampfire />
       <div class="orion-chat">
-        <header class="orion-chat-header"><strong>✦ ORION</strong><span id="orion-status">Private access</span><button type="button" id="orion-lock" hidden>Lock</button></header>
+        <header class="orion-chat-header"><strong>✦ ORION <span class="orion-console-label">/ GUIDE TERMINAL</span></strong><span id="orion-status">Private access</span><button type="button" id="orion-lock" hidden>Lock</button></header>
         <div id="orion-locked" class="orion-locked">
-          <div class="orion-lock-icon" aria-hidden="true">⌑</div>
+          <div class="orion-lock-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" shape-rendering="crispEdges"><path d="M9 14V7h3V4h8v3h3v7h5v15H4V14z" fill="#b8d495"/><path d="M12 14V9h2V7h4v2h2v5zM14 19h4v4h-1v3h-2v-3h-1z" fill="#142f21"/></svg></div>
           <h2>Private access</h2><p>Enter the access password provided to you to start a conversation.</p>
           <form id="orion-unlock-form"><label for="orion-password">Access password</label><input id="orion-password" name="password" type="password" autocomplete="current-password" required maxlength="256" /><button type="submit">Unlock ORION ✦</button></form>
           <p class="orion-contact">Need access? <a href="mailto:cainmacias69@gmail.com?subject=ORION%20portfolio%20access">Request a password ↗</a></p>
@@ -130,4 +127,25 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
 [hidden]{display:none!important}
 @media(max-width:768px){.orion-page{margin:20px auto 40px}.orion-grid{grid-template-columns:1fr;gap:12px}.orion-intro{padding:14px;gap:12px}.orion-mascot{width:56px;height:56px}.orion-intro p:last-child{font-size:14px}.orion-intro h1{font-family:system-ui,sans-serif}.orion-eyes{animation:none}.orion-locked{padding:23px 14px}}
 @media(prefers-reduced-motion:reduce){.orion-eyes{animation:none}}
+/* The campfire is a separate scene on this route, not a replacement for the shared forest. */
+.orion-page{max-width:1120px;margin:30px auto 65px}
+.orion-intro{background:transparent;border:0;box-shadow:none;justify-content:center;text-align:center;gap:15px;padding:12px 0 23px;margin:0 0 14px;text-shadow:0 3px 12px #081a13}
+.orion-guide-mark{color:#f7d283;font-size:clamp(32px,4.5vw,58px);line-height:1;text-shadow:0 0 20px #d0a244}
+.orion-intro h1{font-size:clamp(32px,4vw,50px);letter-spacing:.015em;color:#f1edc8}
+.orion-intro p:last-child{max-width:640px;color:#e1e7cd}
+.orion-kicker{color:#b9d49a}
+.orion-grid{grid-template-columns:minmax(0,.94fr) minmax(0,1.6fr) minmax(0,1.06fr);gap:14px;align-items:start}
+.orion-chat,.orion-side section{background:#0c241b;border:1px solid #7c9958;border-radius:4px;box-shadow:0 0 0 3px #0e291c,0 0 0 4px #34543a}
+.orion-chat-header{background:linear-gradient(90deg,#233e29,#152e20);border-bottom:1px solid #587544;padding:13px}
+.orion-chat-header .orion-console-label{margin:0 0 0 3px;font:9px 'DM Mono',monospace;color:#a7ba90}
+.orion-locked{padding:30px 17px 25px}
+.orion-lock-icon{width:54px;height:54px;box-shadow:0 0 12px #5b77443b}
+.orion-locked h2{font-size:23px;color:#e7efc7}
+.orion-locked form button{background:linear-gradient(#c6df9c,#92b65e);border-color:#b6d083;box-shadow:0 3px 0 #436032}
+.orion-side section{padding:14px}
+.orion-prompts button{background:#163427;border-color:#4f7045;line-height:1.4}
+.orion-prompts button:disabled{opacity:.86}
+.orion-side h2{color:#e6ecc1}
+@media(min-width:769px) and (max-width:1040px){.orion-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.orion-grid :global(.orion-campsite){grid-column:1 / -1;max-width:100%;width:100%}.orion-grid :global(.orion-camp-art){max-height:200px}.orion-grid :global(.orion-camp-caption){padding:8px}}
+@media(max-width:768px){.orion-page{margin:20px auto 40px}.orion-grid{grid-template-columns:1fr;gap:15px}.orion-intro{padding:7px 0 12px;gap:8px}.orion-guide-mark{font-size:33px}.orion-intro h1{font-size:34px}.orion-chat-header .orion-console-label{display:none}.orion-chat,.orion-side section{box-shadow:none}.orion-intro p:last-child{font-size:14px}}
 </style>

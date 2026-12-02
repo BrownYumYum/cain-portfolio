@@ -13,10 +13,10 @@ const {
   description = 'Cain Anthony Macias is an operations-minded systems builder focused on enterprise integrations, automation, and practical software.',
 } = Astro.props;
 const pathname = Astro.url.pathname;
-const forestTrail = pathname.startsWith('/projects') ? 'work' : pathname.startsWith('/about') ? 'about' : pathname.startsWith('/gear') ? 'gear' : 'home';
+const forestTrail = pathname.startsWith('/orion') ? 'orion' : pathname.startsWith('/projects') ? 'work' : pathname.startsWith('/about') ? 'about' : pathname.startsWith('/gear') ? 'gear' : 'home';
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,13 +27,6 @@ const forestTrail = pathname.startsWith('/projects') ? 'work' : pathname.startsW
     <meta property="og:description" content={description} />
     <link rel="me" href="https://www.linkedin.com/in/cain-macias-a69801306/" />
     <title>{title}</title>
-    <script is:inline>
-      try {
-        document.documentElement.dataset.theme = localStorage.getItem('cain-theme') === 'light' ? 'light' : 'dark';
-      } catch (_) {
-        document.documentElement.dataset.theme = 'dark';
-      }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" media="(min-width: 769px)" />
@@ -52,20 +45,5 @@ const forestTrail = pathname.startsWith('/projects') ? 'work' : pathname.startsW
       <slot />
     </main>
     <SiteFooter />
-    <script is:inline>
-      (() => {
-        const toggle = document.querySelector('[data-theme-toggle]');
-        toggle?.addEventListener('click', () => {
-          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-          document.documentElement.dataset.theme = next;
-          try { localStorage.setItem('cain-theme', next); } catch (_) {}
-          toggle.setAttribute('aria-label', next === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-        });
-        if (toggle) {
-          toggle.setAttribute('aria-label', document.documentElement.dataset.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-        }
-        // Content is always visible, including when scripts fail or load slowly.
-      })();
-    </script>
   </body>
 </html>
