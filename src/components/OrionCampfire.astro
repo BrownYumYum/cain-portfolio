@@ -28,6 +28,7 @@
     <g fill="#ffe3a0" class="orion-halo-stars"><path d="M162 94h4v11h-4zM159 98h10v3h-10zM123 124h5v3h-5zM200 124h5v3h-5z"/><rect x="183" y="107" width="3" height="3"/><rect x="143" y="107" width="3" height="3"/></g>
     <!-- Cream and sage guide robot, dark glass face, tiny antenna and gold chest core. -->
     <g class="orion-camp-bot">
+      <g class="orion-error-symbol" fill="#ffc58f"><path d="M161 105h6v8h-6zM161 116h6v4h-6z"/></g>
       <g class="orion-thought-pixels" fill="#e9cf80"><rect x="147" y="110" width="3" height="3"/><rect x="162" y="102" width="4" height="4"/><rect x="180" y="110" width="3" height="3"/></g>
       <ellipse cx="164" cy="211" rx="28" ry="5" fill="#382b21" opacity=".75"/>
       <path d="M142 176h8v-7h28v7h9v22h-5v8h-17v-6h-5v6h-16v-8h-7v-17h5z" fill="#1c2925"/>
@@ -43,6 +44,7 @@
       <path d="M148 135h32v5h4v19h-4v5h-32v-5h-4v-19h4z" fill="#132d27"/>
       <path d="M151 137h26v3h-26z" fill="#315748"/>
       <g class="orion-camp-eyes"><path d="M152 143h7v14h-7zM170 143h7v14h-7z" fill="#9be86b"/><path d="M154 144h3v10h-3zM172 144h3v10h-3z" fill="#d9ffad"/></g>
+      <g class="orion-error-eyes" fill="#f2a476"><path d="M151 145h8v3h-8zM170 145h8v3h-8zM157 147h3v7h-3zM169 147h3v7h-3z"/></g>
       <path d="M161 159h8v2h-8z" fill="#87b86f"/>
       <path d="M132 141h8v17h-8zM188 141h8v17h-8z" fill="#82958d"/><path d="M134 145h4v8h-4zM190 145h4v8h-4z" fill="#d9e6a1"/>
     </g>
@@ -106,12 +108,17 @@
       if(camp)camp.dataset.state=state;
       if(state==='thinking'){show('Thinking… ✦');return;}
       if(state==='speaking'){show('I found something for you!');return;}
+      if(state==='denied'){show('Oops! That is not the right access password.');return;}
+      if(state==='expired'){show('Our session ended. Unlock me again!');return;}
+      if(state==='limited'){show('I need a little break. Try again later.');return;}
+      if(state==='trouble'){show('Something went wrong. Please try again.');return;}
+      if(state==='unlocked'){show('Access granted! Welcome to the camp.');return;}
       show(lines[previous]);
       if(!document.hidden&&!reduced.matches)timer=window.setTimeout(cycle,6500);
     }
     document.addEventListener('orion:state',e=>{
       const next=(e as CustomEvent<string>).detail;
-      if(['idle','thinking','speaking'].includes(next)){state=next;update();}
+      if(['idle','thinking','speaking','denied','expired','trouble','limited','unlocked'].includes(next)){state=next;update();}
     });
     document.addEventListener('visibilitychange',update);
     window.addEventListener('pagehide',clear);
@@ -184,5 +191,19 @@
 @keyframes orion-thinking-rock{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-4deg)}}
 @keyframes orion-thinking-eyes{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
 @keyframes orion-thought-pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@media(max-width:768px),(prefers-reduced-motion:reduce){.orion-campsite[data-state] *{animation:none!important}}
+/* The guide reacts to real outcomes, without changing authentication. */
+.orion-error-symbol,.orion-error-eyes{opacity:0}
+.orion-campsite:is([data-state="denied"],[data-state="expired"],[data-state="trouble"],[data-state="limited"]) .orion-camp-eyes{opacity:0;animation:none}
+.orion-campsite:is([data-state="denied"],[data-state="expired"],[data-state="trouble"],[data-state="limited"]) .orion-error-eyes,.orion-campsite:is([data-state="denied"],[data-state="expired"],[data-state="trouble"],[data-state="limited"]) .orion-error-symbol{opacity:1}
+.orion-campsite[data-state="denied"] .orion-camp-bot{animation:orion-denied-shake .65s steps(4,end) 2;transform-box:fill-box;transform-origin:center bottom}
+.orion-campsite[data-state="denied"] .orion-halo{stroke:#ef9a76;animation:none}
+.orion-campsite:is([data-state="expired"],[data-state="trouble"],[data-state="limited"]) .orion-camp-bot{animation:orion-concerned 1.8s ease-in-out 2;transform-box:fill-box;transform-origin:center bottom}
+.orion-campsite:is([data-state="expired"],[data-state="trouble"],[data-state="limited"]) .orion-halo{stroke:#e9bb75;animation:none}
+.orion-campsite:is([data-state="denied"],[data-state="expired"],[data-state="trouble"],[data-state="limited"]) .orion-speech,.orion-campsite:is([data-state="denied"],[data-state="expired"],[data-state="trouble"],[data-state="limited"]) .orion-speech::after{background:#f4ddbd;border-color:#c79070}
+.orion-campsite[data-state="unlocked"] .orion-camp-bot{animation:orion-happy-hop .8s ease-out 2}
+@keyframes orion-denied-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes orion-concerned{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg) translateY(2px)}}
+@keyframes orion-happy-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}
 @media(max-width:768px),(prefers-reduced-motion:reduce){.orion-campsite[data-state] *{animation:none!important}}
 </style>

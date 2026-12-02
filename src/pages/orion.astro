@@ -17,14 +17,14 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
         <div id="orion-locked" class="orion-locked">
           <div class="orion-lock-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" shape-rendering="crispEdges"><path d="M9 14V7h3V4h8v3h3v7h5v15H4V14z" fill="#b8d495"/><path d="M12 14V9h2V7h4v2h2v5zM14 19h4v4h-1v3h-2v-3h-1z" fill="#142f21"/></svg></div>
           <h2>Private access</h2><p>Enter the access password provided to you to start a conversation.</p>
-          <form id="orion-unlock-form"><label for="orion-password">Access password</label><input id="orion-password" name="password" type="password" autocomplete="current-password" required maxlength="256" /><button type="submit">Unlock ORION ✦</button></form>
+          <form id="orion-unlock-form"><label for="orion-password">Access password</label><input id="orion-password" name="password" type="password" autocomplete="current-password" required maxlength="256" aria-describedby="orion-password-error" /><p id="orion-password-error" class="orion-error orion-password-error" role="alert"></p><button type="submit">Unlock ORION ✦</button></form>
           <p class="orion-contact">Need access? <a href="mailto:cainmacias69@gmail.com?subject=ORION%20portfolio%20access">Request a password ↗</a></p>
         </div>
         <div id="orion-conversation" hidden>
           <div id="orion-messages" class="orion-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
           <form id="orion-question-form" class="orion-question"><label for="orion-question">Ask a question</label><div><textarea id="orion-question" rows="1" maxlength="1200" required enterkeyhint="send" placeholder="Ask ORION a question…"></textarea><button type="submit" aria-label="Send question">Send <span aria-hidden="true">➤</span></button></div><small class="orion-keyboard-hint">Enter to send · Shift + Enter for a new line</small></form>
         </div>
-        <p id="orion-error" role="status" class="orion-error"></p>
+        <p id="orion-error" role="alert" class="orion-error"></p>
       </div>
       <aside class="orion-side">
         <section><h2>Things you can ask</h2><div class="orion-prompts">{prompts.map(q=><button type="button" data-question={q} disabled>› {q}</button>)}</div></section>
@@ -38,6 +38,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
   const conversation = document.querySelector<HTMLElement>('#orion-conversation')!;
   const status = document.querySelector<HTMLElement>('#orion-status')!;
   const error = document.querySelector<HTMLElement>('#orion-error')!;
+  const passwordError = document.querySelector<HTMLElement>('#orion-password-error')!;
   const lock = document.querySelector<HTMLButtonElement>('#orion-lock')!;
   const password = document.querySelector<HTMLInputElement>('#orion-password')!;
   const messages = document.querySelector<HTMLElement>('#orion-messages')!;
@@ -47,17 +48,68 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
   const suggestions = [...document.querySelectorAll<HTMLButtonElement>('[data-question]')];
   let history: {role:'user'|'assistant',content:string}[] = [];
   let active=false, busy=false;
+  class OrionRequestError extends Error {
+    constructor(message:string, readonly status:number, readonly action:string){super(message);}
+  }
   async function api(action:string, payload:Record<string,unknown>={}) {
-    const response=await fetch('/api/orion',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
+    let response:Response;
+    try{
+      response=await fetch('/api/orion',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
+    }catch{throw new OrionRequestError('Cannot reach ORION. Check your connection and try again.',0,action);}
     const data=await response.json().catch(()=>({error:'ORION is currently unavailable.'}));
     if(response.status===401 && action==='ask') setAccess(false);
-    if(!response.ok) throw Error(data.error||'Unable to connect. Try again later.');
+    if(!response.ok) throw new OrionRequestError(typeof data.error==='string'?data.error:'Unable to connect. Try again later.',response.status,action);
     return data;
   }
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function guideState(state:'idle'|'thinking'|'speaking') {
+  type GuideState='idle'|'thinking'|'speaking'|'denied'|'expired'|'trouble'|'limited'|'unlocked';
+  let reactionTimer:number|undefined;
+  function guideState(state:GuideState) {
+    if(reactionTimer!==undefined){window.clearTimeout(reactionTimer);reactionTimer=undefined;}
     document.documentElement.dataset.orionState=state;
     document.dispatchEvent(new CustomEvent('orion:state',{detail:state}));
+    if(['denied','expired','trouble','limited','unlocked'].includes(state)){
+      reactionTimer=window.setTimeout(()=>guideState('idle'),6500);
+    }
+  }
+  function clearErrors(){
+    error.textContent='';passwordError.textContent='';
+    password.removeAttribute('aria-invalid');
+  }
+  function showError(e:unknown,action:string) {
+    const code=e instanceof OrionRequestError?e.status:-1;
+    const original=e instanceof Error?e.message:'';
+    let message='Something went wrong. Please try again.';
+    let state:GuideState='trouble';
+    if(action==='unlock'&&code===401){
+      message='Incorrect password. Please check your access password and try again.';
+      state='denied';password.setAttribute('aria-invalid','true');
+    }else if(action==='ask'&&code===401){
+      message='Your session has expired. Enter your access password again.';
+      state='expired';
+    }else if(code===429||/rate limit|usage limit/i.test(original)){
+      message='Too many requests or the AI usage limit was reached. Please try again later.';
+      state='limited';
+    }else if(code===0){
+      message='Could not connect to ORION. Check your internet connection and try again.';
+    }else if(code===403){
+      message='This request was not permitted. Refresh the page and try again.';
+    }else if(code===413){
+      message='Your request is too large. Try a shorter question.';
+    }else if(code===400){
+      message='The request could not be accepted. Check your input and try again.';
+    }else if(/not been configured/i.test(original)){
+      message='ORION access is not available yet. Please contact the portfolio owner.';
+    }else if(/no answer|empty response/i.test(original)){
+      message='ORION did not return an answer. Please try your question again.';
+    }else if(code>=500){
+      message='ORION is temporarily unavailable. Please try again shortly.';
+    }else if(action==='lock'){
+      message='Unable to end the session. Please try again.';
+    }
+    (active?error:passwordError).textContent=message;
+    guideState(state);
+    status.textContent=active?'Try again':state==='denied'?'Access denied':state==='expired'?'Session expired':'Private access';
   }
   function scrollEnd(force=false) {
     if(force||messages.scrollHeight-messages.scrollTop-messages.clientHeight<110)messages.scrollTop=messages.scrollHeight;
@@ -99,6 +151,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
   }
   function resizeComposer(){question.style.height='auto';question.style.height=Math.min(question.scrollHeight,120)+'px';}
   question.addEventListener('input',resizeComposer);
+  password.addEventListener('input',()=>{if(password.hasAttribute('aria-invalid')){clearErrors();status.textContent='Private access';guideState('idle');}});
   question.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(active&&!busy&&question.value.trim())questionForm.requestSubmit();}
   });
@@ -110,17 +163,18 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
     else if(!messages.childElementCount)add('assistant','Welcome! I’m ORION. Ask me about the projects, engineering decisions, credentials or professional background represented in this portfolio.');
   }
   unlockForm.addEventListener('submit',async e=>{
-    e.preventDefault();if(busy)return;busy=true;error.textContent='';const button=unlockForm.querySelector<HTMLButtonElement>('button')!;button.disabled=true;button.textContent='Checking…';
-    try{await api('unlock',{password:password.value});setAccess(true);question.focus();}catch(e){error.textContent=e instanceof Error?e.message:'Unable to unlock.';}
+    e.preventDefault();if(busy)return;busy=true;clearErrors();guideState('thinking');const button=unlockForm.querySelector<HTMLButtonElement>('button')!;button.disabled=true;button.textContent='Checking…';
+    try{await api('unlock',{password:password.value});setAccess(true);guideState('unlocked');question.focus();}catch(e){showError(e,'unlock');password.focus({preventScroll:true});}
     finally{password.value='';button.disabled=false;button.textContent='Unlock ORION ✦';busy=false;}
   });
   questionForm.addEventListener('submit',async e=>{
     e.preventDefault();const text=question.value.trim();if(!active||busy||!text)return;
-    busy=true;error.textContent='';question.value='';resizeComposer();add('user',text);
+    busy=true;clearErrors();question.value='';resizeComposer();add('user',text);
     const button=questionForm.querySelector<HTMLButtonElement>('button')!;
     button.disabled=true;lock.disabled=true;suggestions.forEach(b=>b.disabled=true);status.textContent='Thinking…';
     guideState('thinking');
     const thinking=showThinking();
+    let failed=false;
     try{
       const result=await api('ask',{question:text,history:history.slice(-6)});
       if(typeof result.answer!=='string'||!result.answer.trim())throw Error('ORION returned an empty response. Please try again.');
@@ -129,18 +183,18 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
       history.push({role:'user',content:text},{role:'assistant',content:result.answer});history=history.slice(-6);
     }catch(e){
       thinking.remove();
-      error.textContent=e instanceof Error?e.message:'Unable to answer.';
+      failed=true;showError(e,'ask');
       if(active&&!question.value){question.value=text;resizeComposer();}
     }
     finally{
       thinking.remove();busy=false;button.disabled=false;lock.disabled=false;suggestions.forEach(b=>b.disabled=!active);
-      status.textContent=active?'Access granted':'Private access';guideState('idle');
+      if(!failed){status.textContent=active?'Access granted':'Private access';guideState('idle');}
       if(active&&window.matchMedia('(pointer:fine)').matches)question.focus({preventScroll:true});
     }
   });
   suggestions.forEach(b=>b.addEventListener('click',()=>{if(active&&!busy){question.value=b.dataset.question||'';questionForm.requestSubmit();}}));
-  lock.addEventListener('click',async()=>{if(busy)return;try{await api('lock');setAccess(false);password.focus();}catch(e){error.textContent='Unable to end session. Try again.';}});
-  api('status').then(r=>setAccess(r.authenticated===true)).catch(e=>{error.textContent=e.message;});
+  lock.addEventListener('click',async()=>{if(busy)return;clearErrors();try{await api('lock');setAccess(false);password.focus();}catch(e){showError(e,'lock');}});
+  api('status').then(r=>{if(!busy)setAccess(r.authenticated===true);}).catch(e=>{if(!busy)showError(e,'status');});
 </script>
 <style>
 .orion-page{max-width:1050px;margin:35px auto 65px;color:var(--text)}
@@ -232,4 +286,10 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
 @media(min-width:1041px){.orion-grid{grid-template-columns:minmax(0,1.0fr) minmax(0,1.95fr) minmax(0,1.05fr)}}
 @media(max-width:768px){.orion-messages{height:clamp(260px,48vh,400px);min-height:260px;padding:12px 10px;gap:12px}.orion-messages :global(.orion-message p){font-size:15px}.orion-keyboard-hint{display:none}.orion-question{padding:10px}.orion-messages :global(.orion-thinking-dots i){animation:none}}
 @media(prefers-reduced-motion:reduce){.orion-messages :global(.orion-thinking-dots i),.orion-messages :global(.is-revealing)::after{animation:none}}
+/* Friendly, accessible feedback next to the relevant input. */
+.orion-page .orion-error:not(:empty){display:block;margin:10px 13px 13px;padding:10px 12px;border:1px solid #ba826a;border-left:4px solid #d9a087;border-radius:4px;background:#402a25;color:#ffe2cd;font-size:13px;line-height:1.55;overflow-wrap:anywhere;text-align:left}
+.orion-page .orion-password-error:not(:empty){margin:0;padding:9px 10px}
+.orion-page input[aria-invalid="true"]{border-color:#e2a28e;outline:1px solid #e2a28e}
+:global(html[data-orion-state="denied"]) #orion-status,:global(html[data-orion-state="expired"]) #orion-status{color:#ffcfb5}
+@media(max-width:768px){.orion-page .orion-error:not(:empty){font-size:14px}}
 </style>
