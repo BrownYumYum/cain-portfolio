@@ -34,3 +34,7 @@ The application is available through the website's Ask ORION navigation. The adm
 ## Role Explorer and owner interview
 
 Role Explorer compares pasted job requirements or imported documents against documented skills and case studies. It identifies evidence, transferable experience, gaps and questions to clarify, without generating a hiring verdict or personality score. The owner-only interview lets me save private professional reflections and explicitly publish selected answers by leaving other fields blank. Published self-reported preferences inform ordinary portfolio conversation, not role comparison. The implementation supports local DOCX/TXT extraction and consent-based PDF submission through the provider; live deployment and document compatibility are still being validated.
+
+## Conversational experience
+
+ORION uses an original assistant persona designed for clear, natural conversation: concise direct answers, context-aware follow-ups, restrained humor, evidence-backed explanations, and uncertainty when information is missing. It uses a bounded recent conversation history and owner-approved professional reflections to make conversation more personal without pretending to be human or making unsupported claims. Its persona is configured through instructions, not a separately trained model.

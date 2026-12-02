@@ -1,19 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import OrionCampfire from '../components/OrionCampfire.astro';
-const prompts = ["Who are you, who developed you, and what model powers you?", "How does the 11-agent workforce work?", "Tell me about JEANSRS.OPS.", "What is his experience with MCP?", "How does he approach legacy ERP integration?", "What is his educational background?", "Is he open to relocation?"];
+const prompts = ["What should I know about Cain?", "What drives him as an engineer?", "Walk me through something he built.", "How does he approach a difficult problem?", "How does his AI workforce work?", "What is he learning right now?", "What makes ORION different?"];
 ---
 <Layout title="Ask ORION — Cain Macias" description="Private AI guide to my public engineering portfolio and professional experience.">
   <section class="orion-page" aria-labelledby="orion-title">
     <header class="orion-intro">
       <span class="orion-guide-mark" aria-hidden="true">✦</span>
 
-      <div><p class="orion-kicker">PRIVATE PORTFOLIO ASSISTANT</p><h1 id="orion-title">Ask ORION</h1><p>An interactive guide to my engineering projects, technical experience and professional journey.</p></div>
+      <div><p class="orion-kicker">PRIVATE PORTFOLIO ASSISTANT</p><h1 id="orion-title">Ask ORION</h1><p>Curious about my work, how I think, or what I could bring to a team? Ask ORION.</p></div>
     </header>
     <div class="orion-grid">
       <OrionCampfire />
       <div class="orion-chat">
-        <header class="orion-chat-header"><strong>✦ ORION <span class="orion-console-label">/ GUIDE TERMINAL</span></strong><span id="orion-status">Private access</span><button type="button" id="orion-lock" hidden>Lock</button></header>
+        <header class="orion-chat-header"><strong>✦ ORION <span class="orion-console-label">/ PORTFOLIO COMPANION</span></strong><span id="orion-status">Private access</span><button type="button" id="orion-lock" hidden>Lock</button></header>
         <div id="orion-locked" class="orion-locked">
           <div class="orion-lock-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" shape-rendering="crispEdges"><path d="M9 14V7h3V4h8v3h3v7h5v15H4V14z" fill="#b8d495"/><path d="M12 14V9h2V7h4v2h2v5zM14 19h4v4h-1v3h-2v-3h-1z" fill="#142f21"/></svg></div>
           <h2>Private access</h2><p>Enter the access password provided to you to start a conversation.</p>
@@ -23,12 +23,12 @@ const prompts = ["Who are you, who developed you, and what model powers you?", "
         <div id="orion-conversation" hidden>
           <div id="orion-access-details" class="orion-access-details" hidden><strong id="orion-access-summary" aria-live="polite"></strong><p id="orion-access-expiry"></p><p>Need more questions or time? <a href="mailto:cainmacias69@gmail.com?subject=ORION%20access%20extension">Contact Cain to extend your existing code ↗</a></p><button type="button" id="orion-access-refresh">Refresh allowance</button><small>Each submitted AI request counts toward the allowance, including failed requests.</small></div>
           <div class="orion-role-panel"><strong>✦ Role Explorer</strong><p>Compare a job description with documented experience, skills and gaps. No hiring recommendation or personality score.</p><button type="button" id="orion-role-toggle" aria-expanded="false">Compare a job description</button><div id="orion-role-form" hidden><label for="orion-role-text">Paste job description (up to 12,000 characters)</label><textarea id="orion-role-text" maxlength="12000" rows="7" placeholder="Paste the role responsibilities and qualifications…"></textarea><label for="orion-role-file">Or import PDF, Word (.docx), or text (.txt), up to 2 MiB</label><input id="orion-role-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"/><p id="orion-role-file-status" role="status"></p><div id="orion-pdf-consent" hidden><label><input type="checkbox" id="orion-pdf-approved"/> I have reviewed this PDF and authorize sending the original document to the AI provider. It contains no confidential or sensitive information.</label></div><p>Word and text files are extracted locally for review. PDF bytes are sent only after confirmation. No document is saved in the access registry. Provider processing policies apply. Each comparison uses one question.</p><button type="button" id="orion-role-submit">Analyze role ↗</button><button type="button" id="orion-role-clear">Clear document</button></div></div><div id="orion-messages" class="orion-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
-          <form id="orion-question-form" class="orion-question"><label for="orion-question">Ask a question</label><div><textarea id="orion-question" rows="1" maxlength="1200" required enterkeyhint="send" placeholder="Ask ORION a question…"></textarea><button type="submit" aria-label="Send question">Send <span aria-hidden="true">➤</span></button></div><small class="orion-keyboard-hint">Enter to send · Shift + Enter for a new line</small></form>
+          <form id="orion-question-form" class="orion-question"><label for="orion-question">Ask a question</label><div><textarea id="orion-question" rows="1" maxlength="1200" required enterkeyhint="send" placeholder="What would you like to know?"></textarea><button type="submit" aria-label="Send question">Send <span aria-hidden="true">➤</span></button></div><small class="orion-keyboard-hint">Enter to send · Shift + Enter for a new line</small></form>
         </div>
         <p id="orion-error" role="alert" class="orion-error"></p>
       </div>
       <aside class="orion-side">
-        <section><h2>Things you can ask</h2><div class="orion-prompts">{prompts.map(q=><button type="button" data-question={q} disabled>› {q}</button>)}</div></section>
+        <section><h2>Start a conversation</h2><div class="orion-prompts">{prompts.map(q=><button type="button" data-question={q} disabled>› {q}</button>)}</div></section>
         <section><h2>About ORION</h2><p>ORION is my AI portfolio assistant, developed by Cain Macias and powered by a provider-hosted language model through Netlify AI Gateway. It shares its application identity with ORION Desktop, but is a separate web edition. It does not access private business systems or execute actions. Answers may be imperfect; verify important details in my case studies.</p><p>Please don't enter sensitive information. Your questions are processed by the AI provider; conversation text is held in this page for context and cleared on lock or refresh.</p><a href="/projects">Explore the case studies ↗</a></section>
       </aside>
     </div>
@@ -184,13 +184,13 @@ const prompts = ["Who are you, who developed you, and what model powers you?", "
     paragraph.classList.add('is-revealing');
     const parts=answer.match(/\S+\s*|\s+/g)||[answer];
     // Reveal a completed, real model response in readable word groups; no fake AI stream.
-    const batch=Math.max(1,Math.ceil(parts.length/90));
+    const batch=Math.max(1,Math.ceil(parts.length/45));
     for(let i=0;i<parts.length;i+=batch){
       if(document.hidden||reducedMotion.matches){paragraph.textContent=answer;break;}
       const follow=messages.scrollHeight-messages.scrollTop-messages.clientHeight<110;
       paragraph.append(document.createTextNode(parts.slice(i,i+batch).join('')));
       if(follow)scrollEnd(true);
-      await new Promise<void>(resolve=>window.setTimeout(resolve,28));
+      await new Promise<void>(resolve=>window.setTimeout(resolve,18));
     }
     paragraph.classList.remove('is-revealing');div.removeAttribute('aria-busy');scrollEnd();
   }
@@ -211,8 +211,8 @@ const prompts = ["Who are you, who developed you, and what model powers you?", "
       const custom=typeof welcome?.welcomeMessage==='string'?welcome.welcomeMessage.trim().slice(0,500):'';
       if(name)document.documentElement.dataset.orionVisitor=name;else delete document.documentElement.dataset.orionVisitor;
       if(!messages.childElementCount){
-        const greeting=(name?'Welcome, '+name+'!':'Welcome!')+' I’m ORION, an AI portfolio assistant developed by Cain Macias. I’m here to help you explore his engineering work.';
-        add('assistant',greeting+(custom?'\n\n'+custom:'\n\nAsk me about the projects, engineering decisions, credentials or professional background represented here.'));
+        const greeting=(name?'Good to have you here, '+name+'.':'Good to have you here.')+' I’m ORION — Cain’s AI portfolio companion.';
+        add('assistant',greeting+(custom?'\n\n'+custom:'\n\nWe can talk through his projects, explore how he approaches a problem, or compare a role with his experience. Where shall we begin?'));
       }
     }
   }
@@ -231,11 +231,11 @@ const prompts = ["Who are you, who developed you, and what model powers you?", "
     const thinking=showThinking();
     let failed=false;
     try{
-      const result=await api('ask',{question:text,history:history.slice(-6)});
+      const result=await api('ask',{question:text,history:history.slice(-10)});
       if(typeof result.answer!=='string'||!result.answer.trim())throw Error('ORION returned an empty response. Please try again.');
       thinking.remove();status.textContent='Responding…';guideState('speaking');
       await revealAnswer(result.answer);
-      history.push({role:'user',content:text},{role:'assistant',content:result.answer});history=history.slice(-6);
+      history.push({role:'user',content:text},{role:'assistant',content:result.answer});history=history.slice(-10);
     }catch(e){
       thinking.remove();
       failed=true;showError(e,'ask');
