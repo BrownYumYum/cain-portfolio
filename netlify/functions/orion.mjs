@@ -38,15 +38,35 @@ export default async function handler(req){
   if(body.action!=='ask')return json({error:'Invalid action'},400);
   if(!authenticated)return json({error:'Session expired. Unlock ORION again.'},401);
   if(typeof body.question!=='string'||!body.question.trim()||body.question.length>1200)return json({error:'Enter a question of up to 1200 characters.'},400);
-  const key=process.env.OPENAI_API_KEY,base=process.env.OPENAI_BASE_URL;
-  if(!key||!base)return json({error:'AI provider is not configured yet.'},503);
+  const openaiKey=process.env.OPENAI_API_KEY,openaiBase=process.env.OPENAI_BASE_URL;
+  const anthropicKey=process.env.ANTHROPIC_API_KEY,anthropicBase=process.env.ANTHROPIC_BASE_URL;
+  const provider=openaiKey&&openaiBase?'openai':anthropicKey&&anthropicBase?'anthropic':null;
+  if(!provider){
+    console.warn('[ORION] No complete AI provider configuration', {
+      openaiKeyPresent:!!openaiKey,openaiBasePresent:!!openaiBase,
+      anthropicKeyPresent:!!anthropicKey,anthropicBasePresent:!!anthropicBase,
+      gatewayKeyPresent:!!process.env.NETLIFY_AI_GATEWAY_KEY,
+      gatewayUrlPresent:!!(process.env.NETLIFY_AI_GATEWAY_URL||process.env.NETLIFY_AI_GATEWAY_BASE_URL)
+    });
+    return json({error:'AI Gateway credentials are unavailable. Check the Netlify plan and function logs (ORION-AI-CONFIG).'},503);
+  }
   const history=Array.isArray(body.history)?body.history.slice(-6).filter(x=>x&&['assistant','user'].includes(x.role)&&typeof x.content==='string').map(x=>({role:x.role,content:x.content.slice(0,1600)})):[];
+  const messages=[...history,{role:'user',content:body.question.trim()}];
+  const v1=base=>{const clean=base.replace(/\/+$/,'');return clean.endsWith('/v1')?clean:clean+'/v1';};
   try{
-    const response=await fetch((base.replace(/\/+$/,'').endsWith('/v1') ? base.replace(/\/+$/,'') : base.replace(/\/+$/,'')+'/v1')+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:process.env.ORION_MODEL||'gpt-4.1-mini',messages:[{role:'system',content:instructions},...history,{role:'user',content:body.question.trim()}],max_completion_tokens:500}),signal:AbortSignal.timeout(25000)});
-    if(!response.ok)return json({error:'The AI service is temporarily unavailable.'},502);
-    const result=await response.json(),answer=result.choices?.[0]?.message?.content;
+    const model=provider==='openai'?(process.env.ORION_MODEL||'gpt-4.1-mini'):(process.env.ORION_ANTHROPIC_MODEL||'claude-haiku-4-5');
+    const response=provider==='openai'
+      ?await fetch(v1(openaiBase)+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+openaiKey,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:instructions},...messages],max_completion_tokens:500}),signal:AbortSignal.timeout(25000)})
+      :await fetch(v1(anthropicBase)+'/messages',{method:'POST',headers:{'x-api-key':anthropicKey,'anthropic-version':'2023-06-01','Content-Type':'application/json'},body:JSON.stringify({model,system:instructions,messages,max_tokens:500}),signal:AbortSignal.timeout(25000)});
+    if(!response.ok){
+      console.warn('[ORION] AI upstream status',{provider,status:response.status});
+      return json({error:response.status===429?'AI service usage or rate limit reached. Try again later.':response.status===401||response.status===403?'AI Gateway authorization failed (ORION-AI-AUTH).':'AI service unavailable (ORION-AI-UPSTREAM '+response.status+').'},502);
+    }
+    const result=await response.json();
+    const answer=provider==='openai'?result.choices?.[0]?.message?.content:result.content?.filter(x=>x.type==='text').map(x=>x.text).join('\n');
     if(typeof answer!=='string'||!answer.trim())return json({error:'No answer was returned. Please try again.'},502);
     return json({answer:answer.trim().slice(0,5000)});
-  }catch{return json({error:'The AI service is temporarily unavailable.'},502);}
+  }catch(e){console.warn('[ORION] AI request failed',{provider,type:e?.name||'Error'});return json({error:'The AI service is temporarily unavailable.'},502);}
+
 }
 export const config={path:'/api/orion',method:'POST',rateLimit:{windowSize:60,windowLimit:10,aggregateBy:'ip',action:'rate_limit'}};
