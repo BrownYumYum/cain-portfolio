@@ -35,7 +35,15 @@ const screenshots=[['model-hub.webp','Model Hub and live resource monitoring'],[
   {slug==='orion-desktop' && (hasVideo||screenshots.length>0) && <section class="orion-evidence" aria-label="Actual application demonstration">
     <h2>Application in action</h2>
     {hasVideo && <figure><video controls preload="none" playsinline aria-label="ORION Desktop v0.2.0 actual demonstration" src="/orion/desktop-demo.mp4"></video><figcaption>v0.2.0 screen recording. Waiting time is accelerated and labeled; no autoplay.</figcaption></figure>}
-    {screenshots.map(([file,label])=><figure><a href={'/orion/'+file}><img src={'/orion/'+file} alt={label} loading="lazy" /></a><figcaption>{label}</figcaption></figure>)}
+    {screenshots.map(([file,label])=><figure><a class="orion-image-trigger" data-gallery-image href={'/orion/'+file} target="_blank" rel="noopener noreferrer" aria-label={'Enlarge screenshot: '+label}><img src={'/orion/'+file} alt={label} loading="lazy" /><span class="orion-enlarge-label" aria-hidden="true">↗ Enlarge image</span></a><figcaption>{label}</figcaption></figure>)}
+    {screenshots.length>0 && <dialog id="orion-image-viewer" class="orion-image-viewer" aria-labelledby="orion-viewer-title">
+      <div class="orion-viewer-toolbar">
+        <h2 id="orion-viewer-title">Application screenshot</h2>
+        <form method="dialog"><button class="orion-viewer-close" autofocus>✕ Close / Return to project</button></form>
+      </div>
+      <div class="orion-viewer-content"><img id="orion-viewer-image" alt="" /></div>
+      <p class="orion-viewer-hint">Press Esc or click outside the viewer to return.</p>
+    </dialog>}
   </section>}
   <article class="case-study ref-reveal">
     <p class="case-study-kicker">CASE STUDY <span aria-hidden="true">/</span> {category}</p>
@@ -57,7 +65,35 @@ const screenshots=[['model-hub.webp','Model Hub and live resource monitoring'],[
     <a class="primary-link" href="/projects">View all projects <span aria-hidden="true">↗</span></a>
   </aside></Layout>
 
+<script>
+  const viewer=document.querySelector<HTMLDialogElement>('#orion-image-viewer');
+  if(viewer && typeof viewer.showModal==='function'){
+    const fullImage=viewer.querySelector<HTMLImageElement>('#orion-viewer-image')!;
+    const title=viewer.querySelector<HTMLElement>('#orion-viewer-title')!;
+    let opener:HTMLAnchorElement|null=null;
+    let previousOverflow='';
+    document.querySelectorAll<HTMLAnchorElement>('[data-gallery-image]').forEach(link=>{
+      link.addEventListener('click',event=>{
+        if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+        if(viewer.open)return;
+        const label=link.querySelector('img')?.alt||'Application screenshot';
+        fullImage.src=link.href;fullImage.alt=label;title.textContent=label;
+        try{viewer.showModal();}catch{return;}
+        event.preventDefault();opener=link;previousOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+      });
+    });
+    viewer.addEventListener('click',event=>{if(event.target!==viewer)return;const r=viewer.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)viewer.close();});
+    viewer.addEventListener('close',()=>{document.documentElement.style.overflow=previousOverflow;fullImage.removeAttribute('src');opener?.focus({preventScroll:true});opener=null;});
+  }
+</script>
+
 <style>
 .orion-evidence,.field-nav{max-width:1000px;margin:25px auto;padding:18px;background:#102c21;border:1px solid #6c8b55;color:#e4ecd0;border-radius:5px}
 .orion-evidence h2{font-size:22px;font-weight:650;margin:0 0 16px}.orion-evidence figure{margin:15px 0}.orion-evidence video,.orion-evidence img{display:block;width:100%;height:auto;border:1px solid #55734d;border-radius:4px}.orion-evidence figcaption{font-size:12px;color:#c4d8b5;margin-top:7px}.field-nav{display:flex;gap:14px;flex-wrap:wrap}.field-nav a{flex:1 1 220px;color:#d4e9ae;text-decoration:underline;text-underline-offset:3px}
+.orion-image-trigger{display:block;position:relative;border-radius:4px;cursor:zoom-in}.orion-enlarge-label{display:block;margin-top:6px;text-align:right;font-size:12px;color:#d4e9ae;text-decoration:underline;text-underline-offset:3px}.orion-image-trigger:focus-visible,.orion-viewer-close:focus-visible{outline:2px solid #e6edbb;outline-offset:4px}
+.orion-image-viewer{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(96vw,1600px);max-width:96vw;max-height:94vh;max-height:94dvh;padding:14px;border:1px solid #789963;border-radius:8px;background:#102c21;color:#e4ecd0;overflow:auto;box-shadow:0 18px 70px #0009;z-index:1000}
+.orion-image-viewer:not([open]){display:none}.orion-image-viewer[open]{display:flex;flex-direction:column;gap:10px}.orion-image-viewer::backdrop{background:rgba(3,12,8,.88)}
+.orion-viewer-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.orion-evidence .orion-viewer-toolbar h2{font:600 15px/1.5 system-ui,sans-serif;margin:0;flex:1 1 180px;min-width:0;overflow-wrap:anywhere}.orion-viewer-toolbar form{margin:0}.orion-viewer-close{min-height:44px;background:#c4dda4;color:#102c21;border:1px solid #a3c280;border-radius:4px;padding:10px 14px;font:600 14px/1.3 system-ui,sans-serif;cursor:pointer}
+.orion-viewer-content{display:flex;justify-content:center;align-items:center;min-height:0}.orion-evidence .orion-viewer-content img{width:auto;max-width:100%;height:auto;max-height:calc(94vh - 120px);max-height:calc(94dvh - 120px);object-fit:contain;flex-shrink:1;border:0}.orion-viewer-hint{font:12px/1.5 system-ui,sans-serif;color:#c4d8b5;margin:0;text-align:center}
+@media(max-width:500px){.orion-image-viewer{padding:10px}.orion-viewer-toolbar form{width:100%}.orion-viewer-close{width:100%}.orion-evidence .orion-viewer-content img{max-height:calc(94dvh - 180px)}}
 </style>
