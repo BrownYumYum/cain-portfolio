@@ -1,11 +1,12 @@
 import {origin,secret,configured,equal,json,cookie,token,verify,ADMIN_TTL,sharedEnabled,readRegistry,issue,revoke,personalize,extendAccess,usageStats} from '../orion/access.mjs';
+import {cleanAnswers,readProfile,updateProfile} from '../orion/profile.mjs';
 const name='orion_admin',path='/api/orion-admin';
 export default async function handler(req){
   if(req.method!=='POST')return json({error:'Method not allowed'},405);
   if(req.headers.get('origin')!==origin(req))return json({error:'Request not permitted'},403);
   if(!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid request'},415);
   if(!configured())return json({error:'Set a separate ORION_ADMIN_PASSWORD of at least 24 characters in Netlify.'},503);
-  let body;try{const raw=await req.text();if(raw.length>4096)return json({error:'Request too large'},413);body=JSON.parse(raw);}catch{return json({error:'Invalid request'},400);}
+  let body;try{const raw=await req.text();if(raw.length>30000)return json({error:'Request too large'},413);body=JSON.parse(raw);}catch{return json({error:'Invalid request'},400);}
   if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Invalid request'},400);
   const auth=verify(req,name,'admin',ADMIN_TTL)==='owner';
   if(body.action==='status')return json({authenticated:auth});
@@ -17,6 +18,13 @@ export default async function handler(req){
   if(!auth)return json({error:'Administrator session expired. Sign in again.'},401);
   try{
     const validWelcome=()=> (body.displayName===undefined||typeof body.displayName==='string'&&body.displayName.trim().length<=80)&&(body.welcomeMessage===undefined||typeof body.welcomeMessage==='string'&&body.welcomeMessage.trim().length<=500);
+    if(body.action==='profile-read')return json({profile:await readProfile(req)});
+    if(['profile-save','profile-publish','profile-unpublish'].includes(body.action)){
+      const action=body.action.slice(8),answers=action==='save'?cleanAnswers(body.answers):null;
+      if(!Number.isSafeInteger(body.revision)||body.revision<0||(action==='save'&&!answers))return json({error:'Invalid profile data. Each answer must be at most 600 characters.'},400);
+      const result=await updateProfile(req,action,body.revision,answers);
+      return json(result,result.ok?200:409);
+    }
     if(body.action==='list'){
       const {data}=await readRegistry(req);
       return json({codes:data.codes.map(({hash,...safe})=>safe),sharedEnabled:sharedEnabled(),sharedUsage:usageStats(data.sharedUsage),model:process.env.ORION_MODEL||'claude-haiku-5-5'});

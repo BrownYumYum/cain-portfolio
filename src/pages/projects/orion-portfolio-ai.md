@@ -30,3 +30,7 @@ The application supplies public portfolio context and a consistent ORION identit
 The application is available through the website's Ask ORION navigation. The administrator login and code-generation interface have been exercised. Recent quota extension and usage monitoring changes have source and mock-storage checks; their latest live behavior has not yet been fully verified. Usage reporting is best effort, not authoritative billing data.
 
 [Explore ORION Desktop](/projects/orion-desktop/) for the separate native local-model application.
+
+## Role Explorer and owner interview
+
+Role Explorer compares pasted job requirements or imported documents against documented skills and case studies. It identifies evidence, transferable experience, gaps and questions to clarify, without generating a hiring verdict or personality score. The owner-only interview lets me save private professional reflections and explicitly publish selected answers by leaving other fields blank. Published self-reported preferences inform ordinary portfolio conversation, not role comparison. The implementation supports local DOCX/TXT extraction and consent-based PDF submission through the provider; live deployment and document compatibility are still being validated.
