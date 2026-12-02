@@ -82,11 +82,13 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
     let message='Something went wrong. Please try again.';
     let state:GuideState='trouble';
     if(action==='unlock'&&code===401){
-      message='Incorrect password. Please check your access password and try again.';
+      message='Incorrect or expired access code. Check your password or request a new code.';
       state='denied';password.setAttribute('aria-invalid','true');
     }else if(action==='ask'&&code===401){
       message='Your session has expired. Enter your access password again.';
       state='expired';
+    }else if(code===429&&/access code question limit/i.test(original)){
+      message='This access code has reached its question allowance or is no longer valid. Request a new code.';state='limited';
     }else if(code===429||/rate limit|usage limit/i.test(original)){
       message='Too many requests or the AI usage limit was reached. Please try again later.';
       state='limited';
