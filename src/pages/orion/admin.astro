@@ -5,6 +5,7 @@ import Layout from '../../layouts/Layout.astro';
   <section class="access-manager" aria-labelledby="admin-title">
     <header><p class="admin-kicker">✦ PRIVATE ADMINISTRATION</p><h1 id="admin-title">ORION Access Manager</h1><p>Generate, track and revoke recruiter access codes.</p><a href="/orion">← Return to ORION</a></header>
     <p id="admin-error" role="alert" class="admin-error"></p>
+    <div id="admin-embed-notice" class="admin-embed-notice" hidden><p><strong>Open the Access Manager in its own tab to sign in.</strong> This page is being shown inside another site, such as a preview panel. For your security, the administrator session cookie only works when the Access Manager is open directly in your browser.</p><a href="/orion/admin/" target="_blank" rel="noopener">Open Access Manager in a new tab ↗</a></div>
     <div id="admin-login" class="admin-panel">
       <h2>Administrator sign-in</h2><p>Use your separate administrator password, not a visitor code.</p>
       <form id="admin-login-form"><label for="admin-password">Administrator password</label><input id="admin-password" type="password" autocomplete="current-password" maxlength="256" required/><button type="submit">Unlock Access Manager</button></form>
@@ -58,7 +59,17 @@ import Layout from '../../layouts/Layout.astro';
     }
   }
   async function run(fn:()=>Promise<void>){if(busy)return;busy=true;error.textContent='';const buttons=[...document.querySelectorAll<HTMLButtonElement>('.access-manager button')];buttons.forEach(b=>b.disabled=true);try{await fn();}catch(e){error.textContent=e instanceof Error?e.message:'Request failed.';}finally{busy=false;buttons.forEach(b=>b.disabled=false);}}
-  $('admin-login-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{try{await api('unlock',{password:password.value});access(true);await refresh();}finally{password.value='';}});});
+  const embedNotice=$('admin-embed-notice');
+  let framed=false;try{framed=window.self!==window.top;}catch{framed=true;}
+  if(framed)embedNotice.hidden=false;
+  // Confirm the browser actually stored and returned the HttpOnly session cookie before opening the
+  // dashboard. Browsers withhold SameSite=Strict cookies inside cross-site frames or when cookies are blocked.
+  $('admin-login-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{try{
+    await api('unlock',{password:password.value});
+    const check=await api('status');
+    if(check.authenticated!==true){embedNotice.hidden=false;throw Error(framed?'Your password was accepted, but the browser blocked the secure session cookie because this page is shown inside another site. Open the Access Manager in a new tab and sign in there.':'Your password was accepted, but the browser did not keep the secure session cookie. Allow cookies for this site (or leave private browsing), then sign in again.');}
+    access(true);await refresh();
+  }finally{password.value='';}});});
   $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber});codeOutput.textContent=data.code;codePanel.hidden=false;label.value='';await refresh();});});
   $('copy-code').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeOutput.textContent||'');$('copy-feedback').textContent='Copied.';}catch{$('copy-feedback').textContent='Select the displayed code and copy it manually.';}});
   $('clear-code').addEventListener('click',clearCode);
@@ -101,6 +112,9 @@ import Layout from '../../layouts/Layout.astro';
 .admin-codes :global(.revoke-button){background:#492c27;color:#f4cdb6;border:1px solid #a67862;padding:7px 10px;border-radius:3px;cursor:pointer}
 .admin-error:not(:empty){background:#402a25;color:#ffe2cd;padding:12px;border:1px solid #ba826a;border-radius:4px}
 .admin-footnote{font-size:12px!important}
+.admin-embed-notice{background:#2c3a22;border:1px solid #a7c27a;border-radius:4px;padding:12px 14px;margin:12px 0}
+.admin-embed-notice p{margin:0 0 8px}
+.admin-embed-notice a{font-weight:600}
 [hidden]{display:none!important}
 @media(max-width:720px){.access-manager{margin:20px auto 40px}.admin-panel{padding:14px}.admin-panel .admin-create{grid-template-columns:1fr 1fr}.admin-create>div:first-child,.admin-create>button{grid-column:1/-1}.admin-stats div{padding:10px}.admin-stats strong{font-size:22px}}
 </style>
