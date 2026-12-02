@@ -1,0 +1,6 @@
+# ORION setup
+The assistant is disabled until ORION_ACCESS_PASSWORD is configured in Netlify Functions runtime variables. Use a unique randomly generated password of at least 16 characters, not a personal password. Never commit it to GitHub. Changing it invalidates all existing sessions. Sessions expire after two hours and use signed HttpOnly Secure SameSite=Strict cookies. Netlify platform rate limit is 10 requests per IP per minute, including login attempts. Each AI request is limited to 500 completion tokens; this is not a hard account-wide spending cap. Configure billing/AI usage controls before sharing credentials.
+
+On a credit-based Netlify plan with AI Gateway enabled, OPENAI_API_KEY and OPENAI_BASE_URL are injected. ORION_MODEL defaults to gpt-4.1-mini; adjust to a supported chat-completion model if necessary. The frontend has no provider key. Only public case studies and a sanitized registry snapshot are used as knowledge; update netlify/orion/knowledge.mjs as portfolio changes. No conversation persistence is implemented by this application; AI provider processing/retention is subject to provider settings.
+
+After deployment, verify /orion, wrong password, correct password, authenticated answer, rate limit, lock, expired session, and mobile view. Do not expose the password to a public repository or screenshot.

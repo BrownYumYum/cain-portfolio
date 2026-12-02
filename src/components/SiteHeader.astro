@@ -5,6 +5,7 @@ const links = [
   { href: '/projects', label: 'work', hint: 'the builds', number: '02', active: pathname.startsWith('/projects') },
   { href: '/about', label: 'about', hint: 'my story', number: '03', active: pathname.startsWith('/about') },
   { href: '/gear', label: 'gear', hint: 'workbench', number: '04', active: pathname.startsWith('/gear') },
+  { href: '/orion', label: 'Ask ORION', hint: 'ai guide', number: '05', active: pathname.startsWith('/orion') },
 ];
 ---
 <header class="ref-site-header">
@@ -34,3 +35,9 @@ const links = [
     </div>
   </nav>
 </header>
+
+<style>
+.ref-nav-links::before{left:10%;right:10%}
+.ref-nav-link[href="/orion"] .trail-label{color:var(--mint)}
+@media(max-width:768px){.ref-nav-link .trail-label{font-size:11px;white-space:nowrap}.ref-nav-link .trail-index{display:none}.ref-nav-link .trail-hint{font-size:9px}}
+</style>
