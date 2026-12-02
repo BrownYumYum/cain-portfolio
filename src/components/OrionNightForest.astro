@@ -2,6 +2,10 @@
 const stars = Array.from({length:28},(_,i)=>({x:110+(i*157)%1390,y:16+(i*43)%200,s:i%5===0?3:2}));
 const far = Array.from({length:24},(_,i)=>({x:i*75-50,y:130+(i*37)%125,w:95+(i*19)%55,h:270+(i*31)%95}));
 const near = Array.from({length:11},(_,i)=>({x:i*150-55,y:205+(i*29)%70,w:140+(i*11)%55,h:370+(i*29)%100}));
+const fireflies = [
+  [7,46],[11,64],[16,38],[19,78],[24,61],[28,84],[5,81],[13,91],
+  [77,23],[83,43],[89,59],[94,36],[86,79],[96,86],[74,92],[52,83]
+].map(([x,y],i)=>({x,y,size:2+i%3,delay:-(i*1.37)%9,duration:6+i%5,dx:i%2?18:-15,dy:-12-(i%4)*5}));
 const grass = Array.from({length:95},(_,i)=>({x:(i*83)%1600,y:590+(i*43)%230,w:3+(i%4)*2,h:3+(i%3)*2}));
 ---
 <div class="orion-night-world" aria-hidden="true">
@@ -35,10 +39,16 @@ const grass = Array.from({length:95},(_,i)=>({x:(i*83)%1600,y:590+(i*43)%230,w:3
     <g fill="#c5b87c" opacity=".65"><rect x="122" y="570" width="3" height="3"/><rect x="278" y="487" width="3" height="3"/><rect x="1388" y="544" width="3" height="3"/><rect x="1487" y="414" width="3" height="3"/></g>
   </svg>
   <div class="orion-night-shade"></div>
+  <div class="orion-night-fireflies">{fireflies.map(f=><i style={`--fly-x:${f.x}%;--fly-y:${f.y}%;--fly-size:${f.size}px;--fly-delay:${f.delay}s;--fly-time:${f.duration}s;--fly-dx:${f.dx}px;--fly-dy:${f.dy}px`}></i>)}</div>
 </div>
 <style>
 .orion-night-world{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0c201b}
 .orion-night-landscape{width:100%;height:100%;display:block;image-rendering:pixelated}
 .orion-night-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(5,19,16,.55),rgba(5,19,16,.08) 80%),linear-gradient(180deg,rgba(4,16,15,.02),rgba(4,16,15,.3))}
 @media(max-width:768px){.orion-night-world{position:absolute;background:linear-gradient(#0a1b1c,#193529 550px,#10291e 1050px)}.orion-night-landscape{height:540px;opacity:.58}.orion-night-shade{background:linear-gradient(180deg,transparent 0,transparent 330px,#10291e 650px)}}
+ .orion-night-fireflies{position:absolute;inset:0;pointer-events:none}
+.orion-night-fireflies i{position:absolute;left:var(--fly-x);top:var(--fly-y);width:var(--fly-size);height:var(--fly-size);background:#f2e6a1;box-shadow:0 0 7px 2px #d3e18a75,0 0 15px 4px #c0d87030;opacity:.65;animation:orion-firefly var(--fly-time) ease-in-out var(--fly-delay) infinite}
+@keyframes orion-firefly{0%,100%{transform:translate(0,0);opacity:.18}28%{opacity:.95}50%{transform:translate(var(--fly-dx),var(--fly-dy));opacity:.5}72%{opacity:.88}}
+@media(max-width:768px){.orion-night-fireflies{height:540px;bottom:auto}.orion-night-fireflies i{animation:none;opacity:.65;box-shadow:0 0 5px 1px #d3e18a65}.orion-night-fireflies i:nth-child(n+7){display:none}}
+@media(prefers-reduced-motion:reduce){.orion-night-fireflies i{animation:none;opacity:.65}}
 </style>

@@ -1,25 +1,13 @@
 <!-- Lightweight, hand-drawn pixel-art campsite. All artwork is vector; no external assets. -->
 <figure class="orion-campsite" aria-label="ORION, a small cream-colored robot with a golden guide halo, sitting beside a campfire in the forest">
-  <svg class="orion-camp-art" viewBox="0 0 240 288" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  <svg class="orion-camp-art" viewBox="0 80 240 186" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="orion-camp-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#071d23"/><stop offset="1" stop-color="#1e3d2b"/></linearGradient>
+
       <radialGradient id="orion-camp-glow"><stop stop-color="#e5a74d" stop-opacity=".5"/><stop offset="1" stop-color="#e5a74d" stop-opacity="0"/></radialGradient>
-      <symbol id="orion-camp-pine" viewBox="0 0 45 140"><path d="M19 2h8v15h7v16h7v17h-7v14h8v18h-7v14h8v20H3V96h8V82H3V64h9V50H4V33h8V17h7z" fill="#12352d"/><path d="M21 19h5v92h-5z" fill="#244736"/><path d="M16 111h11v29H16z" fill="#1b382e"/></symbol>
+
     </defs>
-    <rect width="240" height="288" fill="url(#orion-camp-sky)"/>
-    <g fill="#d1dac5"><rect x="56" y="26" width="2" height="2"/><rect x="89" y="16" width="2" height="2"/><rect x="157" y="33" width="2" height="2"/><rect x="181" y="13" width="2" height="2"/><rect x="119" y="48" width="1" height="2"/><rect x="221" y="44" width="2" height="2"/></g>
-    <path d="M178 21h15v5h8v20h-6v7h-19v-7h-7V31h9z" fill="#c7d9bb"/><path d="M183 21h10v5h8v9h-13v-6h-5z" fill="#e4edc9"/>
-    <g opacity=".65"><path d="M0 107h14v-12h14V79h16V63h13v16h15v15h18v17h12V90h16V71h14V55h15v14h16v20h15v12h19V77h18V61h25v107H0z" fill="#244838"/><use href="#orion-camp-pine" x="6" y="71" width="45" height="140"/><use href="#orion-camp-pine" x="43" y="93" width="40" height="125"/><use href="#orion-camp-pine" x="171" y="70" width="46" height="146"/><use href="#orion-camp-pine" x="203" y="82" width="43" height="136"/></g>
-    <path d="M0 207h40v-9h39v7h45v-8h56v10h60v81H0z" fill="#263c28"/>
-    <path d="M0 243h31v-8h43v8h39v-6h47v9h41v-9h39v51H0z" fill="#30482c"/>
-    <ellipse cx="107" cy="233" rx="110" ry="58" fill="url(#orion-camp-glow)" shape-rendering="auto"/>
-    <g fill="#45613b"><path d="M5 219h16v4H5zM36 252h14v3H36zM178 250h17v4h-17zM203 229h26v4h-26zM9 269h26v3H9zM100 276h24v3h-24z"/></g>
-    <!-- Old cherry tree and lantern. -->
-    <path d="M0 0h31v55h-7v53h6v54h-9v63H0zM13 12h42v13h36v13h22v9H62V36H24v-9H13z" fill="#543e32"/>
-    <path d="M6 0h9v73H9v56h8v64h-6v26H5zM21 28h36v6H21z" fill="#866044"/>
-    <g fill="#9f6579"><path d="M0 8h20V1h29v8h15v13h-8v11H27v-6H8zM47 13h25v-7h22v13h13v17H85v9H62V32H47z"/></g>
-    <g fill="#d899ad"><path d="M4 8h18V4h20v9h-8v12H12v-6H4zM53 15h22V9h14v11h10v9H78v9H63V29H53z"/></g>
-    <path d="M49 36h3v26h-3zM39 61h23v5H39zM42 66h17v22H42zM39 88h23v5H39z" fill="#a87a47"/><rect x="45" y="69" width="11" height="16" fill="#f8cf82"/><rect x="48" y="71" width="5" height="12" fill="#fff0ae"/><ellipse cx="50" cy="80" rx="27" ry="32" fill="url(#orion-camp-glow)" shape-rendering="auto"/>
+    <!-- Transparent ground-level sprite: the surrounding forest belongs to OrionNightForest. -->
+    <ellipse cx="117" cy="239" rx="100" ry="24" fill="url(#orion-camp-glow)" shape-rendering="auto"/>
     <!-- Stump supporting ORION. -->
     <ellipse cx="166" cy="239" rx="40" ry="8" fill="#101d17" opacity=".7"/>
     <path d="M137 213h57v25h-8v9h-43v-8h-6z" fill="#553b2c"/>
@@ -65,7 +53,7 @@
     <g class="orion-embers" fill="#ffd88b"><rect x="66" y="191" width="3" height="3"/><rect x="88" y="174" width="2" height="3"/><rect x="77" y="163" width="2" height="2"/><rect x="98" y="194" width="2" height="2"/></g>
     <g fill="#6a8b4a"><path d="M13 250h4v-7h3v10h4v4H11v-4h2zM212 251h4v-9h3v11h5v4h-12zM113 263h3v-7h3v8h5v3h-11z"/></g>
     <g fill="#d4ad76"><rect x="27" y="222" width="3" height="3"/><rect x="119" y="242" width="3" height="3"/><rect x="215" y="269" width="3" height="3"/></g>
-    <path d="M0 279h24v-5h15v5h34v4h43v-5h48v4h36v-5h40v11H0z" fill="#152e20"/>
+
   </svg>
   <figcaption class="orion-camp-caption"><span>✦ THE GUIDE'S CAMP</span><strong>ORION</strong><small>Find your way through my engineering journey.</small></figcaption>
 </figure>
@@ -91,10 +79,14 @@
 @media(max-width:1040px){.orion-campsite{display:flex;align-items:center;justify-content:center;background:linear-gradient(100deg,#0b241a,#18372a);gap:12px}.orion-camp-art{width:min(48%,240px);max-height:220px}.orion-camp-caption{border-top:0;background:transparent;flex:1;padding:12px;text-align:left;align-items:flex-start}}
 @media(max-width:768px){.orion-campsite{box-shadow:none}.orion-camp-art{width:46%;max-height:200px}.orion-camp-caption strong{font-family:system-ui,sans-serif}.orion-camp-caption small{font-size:12px}.orion-campsite *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.orion-campsite *{animation:none!important}}
-/* On wide screens, let the guide's campsite blend into the route's forest clearing. */
+/* No secondary landscape, mask or card surface at any viewport size. */
+.orion-campsite{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
+.orion-camp-art{background:transparent;overflow:visible;mask-image:none;-webkit-mask-image:none}
+.orion-camp-caption{background:transparent;border:0;padding:0 8px 10px;text-shadow:0 2px 8px #071b14}
 @media(min-width:1041px){
-  .orion-campsite{background:transparent;border:0;box-shadow:none;border-radius:0}
-  .orion-camp-art{mask-image:radial-gradient(ellipse 77% 78% at 52% 54%,#000 51%,rgba(0,0,0,.85) 69%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 77% 78% at 52% 54%,#000 51%,rgba(0,0,0,.85) 69%,transparent 100%)}
-  .orion-camp-caption{background:transparent;border:0;padding:5px 10px 10px;text-shadow:0 2px 8px #071b14}
+  .orion-campsite{align-self:end;margin-bottom:clamp(26px,7vh,76px)}
+  .orion-camp-art{width:100%;max-height:none;overflow:visible}
 }
+@media(max-width:1040px){.orion-campsite{background:transparent;gap:8px}.orion-camp-caption{padding:8px}.orion-camp-art{max-width:245px}}
+@media(max-width:768px){.orion-camp-art{width:48%;max-width:190px}.orion-camp-caption small{font-size:12px}}
 </style>
