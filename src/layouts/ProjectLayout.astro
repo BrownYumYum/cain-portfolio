@@ -1,6 +1,9 @@
 ---
 import Layout from './Layout.astro';
 import AgentWorkforce from '../components/AgentWorkforce.astro';
+import ProjectShowcase from '../components/ProjectShowcase.astro';
+import { projectShowcases } from '../data/projectShowcases';
+import { existsSync } from 'node:fs';
 
 interface Props {
   frontmatter: {
@@ -15,6 +18,12 @@ const { frontmatter } = Astro.props;
 const title = frontmatter?.title ?? 'Project case study';
 const description = frontmatter?.description ?? 'An engineering and business systems project by Cain Macias.';
 const category = frontmatter?.category ?? 'Systems & software';
+const slug=Astro.url.pathname.split('/').filter(Boolean).pop()||'';
+const index=projectShowcases.findIndex(p=>p.slug===slug);
+const prev=index>0?projectShowcases[index-1]:undefined;
+const next=index>=0?projectShowcases[index+1]:undefined;
+const hasVideo=slug==='orion-desktop'&&existsSync('public/orion/desktop-demo.mp4');
+const screenshots=[['model-hub.webp','Model Hub and live resource monitoring'],['identity.webp','Llama identity test'],['tutor.webp','Tutor response and performance diagnostics']].filter(([file])=>slug==='orion-desktop'&&existsSync('public/orion/'+file));
 ---
 <Layout title={`${title} | Cain Macias`} description={description}><div class="case-study-breadcrumb ref-reveal">
     <a href="/projects"><span aria-hidden="true">←</span> All projects</a>
@@ -22,6 +31,12 @@ const category = frontmatter?.category ?? 'Systems & software';
     <span>{category}</span>
   </div>
 
+  <ProjectShowcase slug={slug} />
+  {slug==='orion-desktop' && (hasVideo||screenshots.length>0) && <section class="orion-evidence" aria-label="Actual application demonstration">
+    <h2>Application in action</h2>
+    {hasVideo && <figure><video controls preload="none" playsinline aria-label="ORION Desktop v0.2.0 actual demonstration" src="/orion/desktop-demo.mp4"></video><figcaption>v0.2.0 screen recording. Waiting time is accelerated and labeled; no autoplay.</figcaption></figure>}
+    {screenshots.map(([file,label])=><figure><a href={'/orion/'+file}><img src={'/orion/'+file} alt={label} loading="lazy" /></a><figcaption>{label}</figcaption></figure>)}
+  </section>}
   <article class="case-study ref-reveal">
     <p class="case-study-kicker">CASE STUDY <span aria-hidden="true">/</span> {category}</p>
     <slot />
@@ -29,6 +44,10 @@ const category = frontmatter?.category ?? 'Systems & software';
 
   {frontmatter?.showAgentWorkforce === true && <AgentWorkforce />}
 
+  <nav class="field-nav" aria-label="Adjacent projects">
+    {prev && <a href={'/projects/'+prev.slug}>← Previous: {prev.title}</a>}
+    {next && <a href={'/projects/'+next.slug}>Next: {next.title} →</a>}
+  </nav>
   <aside class="case-study-next" aria-label="More projects">
     <div>
       <p class="case-study-kicker">KEEP EXPLORING</p>
@@ -37,3 +56,8 @@ const category = frontmatter?.category ?? 'Systems & software';
     </div>
     <a class="primary-link" href="/projects">View all projects <span aria-hidden="true">↗</span></a>
   </aside></Layout>
+
+<style>
+.orion-evidence,.field-nav{max-width:1000px;margin:25px auto;padding:18px;background:#102c21;border:1px solid #6c8b55;color:#e4ecd0;border-radius:5px}
+.orion-evidence h2{font-size:22px;font-weight:650;margin:0 0 16px}.orion-evidence figure{margin:15px 0}.orion-evidence video,.orion-evidence img{display:block;width:100%;height:auto;border:1px solid #55734d;border-radius:4px}.orion-evidence figcaption{font-size:12px;color:#c4d8b5;margin-top:7px}.field-nav{display:flex;gap:14px;flex-wrap:wrap}.field-nav a{flex:1 1 220px;color:#d4e9ae;text-decoration:underline;text-underline-offset:3px}
+</style>

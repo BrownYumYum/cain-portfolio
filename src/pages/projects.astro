@@ -1,11 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { projectShowcases } from '../data/projectShowcases';
 
 const projects = [
   {
     title: 'ORION Desktop — Local-First AI Assistant',
     featured: true,
-    description: 'A native Windows AI assistant with local model inference, streaming chat, model discovery, and a security-first foundation for permission-controlled automation.',
+    description: 'A native Windows AI application with selectable local models, live GPU monitoring, response diagnostics, and customizable assistant identity.',
     href: '/projects/orion-desktop',
     label: 'In development · Desktop AI',
     technologies: [{ name: 'Rust + Tauri', tone: 'amber' }, { name: 'React + TypeScript', tone: 'blue' }, { name: 'Ollama', tone: 'mint' }],
@@ -16,8 +17,15 @@ const projects = [
     description: 'A React and TypeScript operations platform connecting ERP data, manufacturer catalogs, business workflows, and human-supervised AI tools.',
     href: '/projects/jeansrs-ops',
     label: 'Current build',
-    publicDemo: true,
     technologies: [{ name: 'React + TypeScript', tone: 'blue' }, { name: 'Supabase', tone: 'violet' }, { name: 'ERP + AI', tone: 'mint' }],
+  },
+  {
+    title: 'ORION AI — Portfolio Assistant',
+    featured: true,
+    description: 'An interactive portfolio AI with personalized recruiter access, expiring codes, question quotas, and aggregate usage monitoring.',
+    href: '/projects/orion-portfolio-ai',
+    label: 'Web AI · Implemented',
+    technologies: [{ name: 'Astro', tone: 'mint' }, { name: 'Netlify Functions', tone: 'blue' }, { name: 'Anthropic SDK', tone: 'amber' }],
   },
   {
     title: 'Python Automation & Reconciliation',
@@ -57,7 +65,7 @@ const projects = [
     <h1 id="projects-title">Things I’ve <span>built & improved.</span></h1>
     <p>Enterprise integrations, useful software, and data workflows. Each case study explores a problem, the approach I took, and the technology behind the work.</p>
     <div class="projects-hero-meta">
-      <span>06 CASE STUDIES</span>
+      <span>{String(projects.length).padStart(2,'0')} CASE STUDIES</span>
       <span>ENGINEERING · OPERATIONS · DATA</span>
     </div>
   </section>
@@ -79,18 +87,13 @@ const projects = [
                 <span class="project-card-arrow" aria-hidden="true">↗</span>
               </div>
               <p class="project-card-description">{project.description}</p>
+              <div class="project-card-proof">{projectShowcases.find(p=>'/projects/'+p.slug===project.href)?.metrics.slice(0,2).map(([value,label])=><span><strong>{value}</strong> {label}</span>)}</div>
               <div class="project-card-tags" aria-label="Technologies">
                 <span class="project-card-category">{project.label}</span>
                 {project.technologies.map((technology) => <span class={`tech-pill tech-pill--${technology.tone}`}>{technology.name}</span>)}
               </div>
             </div>
           </a>
-          {project.publicDemo && (
-            <div class="project-card-actions">
-              <a href="https://operations-platform-portfolio-demo.netlify.app/" target="_blank" rel="noopener noreferrer" class="project-card-cta project-card-cta--primary" aria-label="Try the operations platform public demo">Try public demo ↗</a>
-              <a href="https://github.com/BrownYumYum/Operations-Platform-Portfolio-Demo" target="_blank" rel="noopener noreferrer" class="project-card-cta project-card-cta--secondary" aria-label="View operations platform demo source code">View demo source ↗</a>
-            </div>
-          )}
         </li>
       ))}
     </ol>
@@ -104,3 +107,8 @@ const projects = [
     </div>
     <a class="primary-link" href="mailto:cainmacias69@gmail.com">Say hello <span aria-hidden="true">↗</span></a>
   </section></Layout>
+
+<style>
+.project-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.project-cards>li{margin:0!important;min-width:0;border:1px solid #58774b!important;background:#112d22!important;border-radius:5px!important}.project-card{padding:18px!important}.project-card-proof{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.project-card-proof span{background:#1c402e;border:1px solid #55784b;padding:5px 8px;color:#c8d9be;font-size:11px;border-radius:3px;line-height:1.5}.project-card-proof strong{color:#e6efbd}
+@media(max-width:820px){.project-cards{grid-template-columns:1fr}}
+</style>

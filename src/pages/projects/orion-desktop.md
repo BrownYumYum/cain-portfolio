@@ -1,71 +1,47 @@
 ---
 layout: ../../layouts/ProjectLayout.astro
-title: "ORION Desktop — Local-First AI Assistant"
-description: "An in-development native Windows AI desktop application built with Rust, Tauri, React, and local Ollama inference."
-category: "Desktop software & local AI"
+title: "ORION Desktop — Starforge Edition"
+description: "Native Windows local AI application with model management, measured inference performance and customizable assistant identity."
+category: "Desktop software · Local AI"
 ---
 
 # ORION Desktop — Starforge Edition
 
-## Overview
+**Version 0.2.3 · Development preview · December 2, 2026**
 
-**ORION Desktop** is an in-development, local-first AI assistant for Windows. The project explores how to make on-device language models approachable through a polished desktop application, while preserving a clear distinction between ordinary chat and powerful agent actions.
+ORION Desktop is a native Windows local-first AI application. It combines a React and TypeScript interface with Rust and Tauri, bringing local model inference, streaming chat, model management and performance diagnostics together in one application.
 
-The initial build integrates a local Ollama model through a self-hosted OpenClaw gateway. It combines a Rust/Tauri backend with a React and TypeScript interface, providing the foundation for a consumer-oriented desktop experience with local model discovery, streaming responses, and explicit security boundaries.
+## Implemented and observed
 
-## The Problem
+- **Two inference paths:** Direct Ollama chat and an optional OpenClaw gateway. Changing engines separates conversation history. Direct inference has been exercised with DeepSeek Coder V2 16B, Gemma 4 12B and Llama 3.1 8B.
+- **Model Hub:** Installed model discovery, model selection, preload, loaded-model status, configurable retention, and unload controls.
+- **Native chat:** Incremental responses, Markdown, syntax-highlighted code, local conversation storage, and cancellation controls.
+- **Performance instrumentation:** First visible text, end-to-end duration, Ollama model load and prompt processing, token count and generation throughput.
+- **Resource monitoring:** NVIDIA utilization, device-wide memory, temperature, power, reported model VRAM allocation and a high-occupancy warning.
+- **Identity and personality:** Direct-chat system instructions identify ORION as an application developed by Cain Macias and credit the underlying model developer. Professional, conversational, coding and tutor profiles plus custom instructions are implemented. Llama identity and tutor behavior were observed in v0.2.3; other models and custom instructions still need verification.
 
-Running a local language model often involves separate terminals, server processes, model downloads, and configuration files. Agent frameworks introduce additional complexity because web browsing, file operations, and command execution need different levels of trust.
+## Engineering investigation: cold versus warm inference
 
-I wanted to build a desktop application that feels familiar to everyday users without hiding the security decisions that matter.
+I instrumented responses to identify why the first visible text was delayed. In a DeepSeek cold run, model loading took 69.57 seconds. A subsequent warm run reported 0.04 seconds of loading and first visible text in 0.55 seconds. I added preload and retention controls to make the startup cost explicit.
 
-## Technical Stack
+| Observed run | First visible text | Model loading | Generation speed | Total time |
+| --- | ---: | ---: | ---: | ---: |
+| DeepSeek cold | 72.03 s | 69.57 s | 33.4 tok/s | 103.84 s |
+| DeepSeek warm | 0.55 s | 0.04 s | 35.3 tok/s | 28.87 s |
+| DeepSeek preloaded | 1.20 s | 0.05 s | 34.8 tok/s | 22.40 s |
+| Gemma 4 12B | 17.86 s | 0.01 s | 37.9 tok/s | 42.30 s |
+| Llama 3.1 8B tutor | 0.48 s | 0.01 s | 23.8 tok/s | 26.60 s |
 
-* **Desktop application:** Tauri 2, Rust, React, TypeScript, and CSS.
-* **Local inference:** Ollama and a locally installed Gemma 4 12B model.
-* **Agent integration:** OpenClaw local gateway, used as an optional integration path under development.
-* **Communication:** Local HTTP endpoints and server-sent event (SSE) response streaming.
-* **Windows integration:** System tray, global keyboard shortcut, compact/full window modes, and autostart behavior.
+These are single observed runs with different prompts, on a Windows laptop with an NVIDIA RTX 5070 Ti Laptop GPU and 12 GB VRAM. They are not controlled cross-model benchmarks or guaranteed performance. Preload duration is excluded from the preloaded response measurement. Retention consumes memory; device-wide GPU readings are not per-process attribution.
 
-## Features Implemented
+## Technical design and boundaries
 
-* **Streaming conversations:** Incremental assistant responses rendered in the chat interface, with request-specific streaming events.
-* **Stop generation:** Cancel active response requests and communicate cancellation clearly in the conversation.
-* **Model Hub:** Read-only discovery of models installed in Ollama, including model details.
-* **Native desktop experience:** Windows tray controls, compact/full presentation, and quick-access keyboard shortcut.
-* **Chat presentation:** Markdown responses, syntax-highlighted code blocks, copying, and conversation persistence in local browser storage.
-* **Local gateway integration:** A Rust backend connecting to a local OpenClaw gateway with credentials kept out of the frontend.
-* **Security hardening:** Reduced agent tool permissions, disabled elevated tools, disabled an unnecessary third-party search extension, and reviewed OpenClaw security audit findings.
+React handles conversation and Model Hub presentation. The native Rust backend communicates with local inference services. Direct Ollama chat does not grant agent tools; OpenClaw retains its separately configured permissions. The identity is supplied through system instructions, not newly trained model weights. Responses can contain inaccuracies.
 
-## Engineering Decisions
+## Next steps
 
-### Separate the interface from inference
+Agent control and explicit tool approval, CPU and RAM telemetry, broader hardware support, application security hardening, and a validated public installer remain development goals. The preview is not a production-certified release.
 
-The Tauri backend handles local service communication while React focuses on user interactions and streamed output. This separation creates room to support different inference providers without rebuilding the interface.
+## Related project
 
-### Treat permission boundaries as product features
-
-A useful AI assistant should not equate model output with authorization. The planned security controller will mediate operations, require explicit approval for impactful changes, and prevent unapproved actions.
-
-### Preserve an offline-first path
-
-A major design requirement is the option to keep model execution and conversation data local. External search, remote inference, and other network-dependent capabilities are being designed as separately configurable options.
-
-## Roadmap — Planned, Not Yet Implemented
-
-* **Direct Ollama Local Mode:** Chat without requiring an agent gateway.
-* **Guided onboarding:** Optional hardware inspection and model recommendations based on device capabilities.
-* **Intelligent permissions:** Per-request approval for web searches and selected tools, with revocable remembered preferences.
-* **Plan-before-execute automation:** Read-only inspection, a proposed action plan, explicit approval, controlled execution, and verification for tasks such as organizing files.
-* **Privacy and customization:** More detailed local/network mode settings, permission history, and expanded model controls.
-* **Remote self-hosted inference:** Optional connection to a privately hosted model server.
-
-These features are part of the design direction and should not be mistaken for functionality in the current build.
-
-## Current Status
-
-**Active development.** The desktop application, local-model chat streaming, cancellation, and initial Model Hub are working in the developer environment. The broader agent-permission system, first-run setup experience, and public distribution workflow are still being developed.
-
-## What This Project Demonstrates
-
-ORION combines native desktop engineering, frontend development, local AI integration, asynchronous streaming, operating-system integration, and security-conscious product architecture. It reflects my interest in building usable systems around complex technology—not just connecting a chat interface to a model.
+[ORION AI — Portfolio Assistant](/projects/orion-portfolio-ai/) is a separate serverless web application that answers questions about my public work. It is not a browser connection to my local laptop or a hosted version of the desktop models.

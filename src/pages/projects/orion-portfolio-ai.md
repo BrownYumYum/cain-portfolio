@@ -1,0 +1,32 @@
+---
+layout: ../../layouts/ProjectLayout.astro
+title: "ORION AI — Portfolio Assistant"
+description: "A recruiter-facing portfolio AI with controlled access, personalization, quota enforcement and usage monitoring."
+category: "Full-stack AI · Serverless"
+---
+
+# ORION AI — Portfolio Assistant
+
+ORION AI is the interactive guide built into this website. It helps recruiters explore my public engineering projects, experience and qualifications through conversation.
+
+[Launch Ask ORION →](/orion/) — access code required.
+
+## Architecture and implementation
+
+An Astro interface sends authenticated requests to Netlify Functions. The server uses the Anthropic SDK through Netlify AI Gateway with public portfolio context. The underlying model is provider-hosted, not a custom-trained ORION foundation model or a connection to my desktop computer.
+
+## Access management
+
+Individual recruiter codes are randomly generated, stored as hashes, and subject to expiration and question quotas. Signed sessions and a separately authenticated administrator dashboard support personalized welcome templates, code revocation, additional question allowances and time extensions.
+
+The visitor interface is designed to show remaining questions and expiration information. Quota reservation occurs before inference; failed AI attempts count toward the allowance. Aggregate provider usage reporting tracks response outcomes and tokens without storing chat text in the access registry. Provider data policies still apply.
+
+## Engineering choices
+
+The application supplies public portfolio context and is instructed to distinguish implemented work from future plans. It does not have access to private employer records or business-system tools. The interface progressively reveals completed answers rather than claiming live token streaming.
+
+## Current status
+
+The application is available through the website's Ask ORION navigation. The administrator login and code-generation interface have been exercised. Recent quota extension and usage monitoring changes have source and mock-storage checks; their latest live behavior has not yet been fully verified. Usage reporting is best effort, not authoritative billing data.
+
+[Explore ORION Desktop](/projects/orion-desktop/) for the separate native local-model application.
