@@ -1,7 +1,7 @@
 import { createHmac, createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import { knowledge } from '../orion/knowledge.mjs';
-import { sharedEnabled,configured,findCode,guest,reserve,token,GUEST_TTL } from '../orion/access.mjs';
+import { sharedEnabled,configured,findCode,guest,reserve,token,GUEST_TTL,guestWelcome } from '../orion/access.mjs';
 // Netlify AI Gateway: no external API key. The modern Functions runtime injects
 // ANTHROPIC_API_KEY/ANTHROPIC_BASE_URL, which the SDK's default constructor reads.
 // If those provider variables are absent (e.g. a deploy created before AI Gateway
@@ -52,10 +52,16 @@ export default async function handler(req){
       }
       id=await findCode(req,body.password.trim());
       if(!id)return json({error:'Incorrect or expired access code.'},401);
-      return json({ok:true},200,{'Set-Cookie':cookie(token(req,'guest',id,GUEST_TTL),GUEST_TTL)});
+      const welcome=await guestWelcome(req,id);
+      if(!welcome)return json({error:'Incorrect or expired access code.'},401);
+      return json({ok:true,welcome},200,{'Set-Cookie':cookie(token(req,'guest',id,GUEST_TTL),GUEST_TTL)});
     }
     if(!shared)id=await guest(req);
-    if(body.action==='status')return json({authenticated:!!(shared||id)});
+    if(body.action==='status'){
+      if(shared)return json({authenticated:true});
+      const welcome=id?await guestWelcome(req,id):null;
+      return json(welcome?{authenticated:true,welcome}:{authenticated:false});
+    }
     if(body.action!=='ask')return json({error:'Invalid action'},400);
     if(!shared&&!id)return json({error:'Session expired. Unlock ORION again.'},401);
     if(typeof body.question!=='string'||!body.question.trim()||body.question.length>1200)return json({error:'Enter a question of up to 1200 characters.'},400);
