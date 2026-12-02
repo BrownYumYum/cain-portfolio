@@ -42,7 +42,7 @@ export default async function handler(req){
   if(!key||!base)return json({error:'AI provider is not configured yet.'},503);
   const history=Array.isArray(body.history)?body.history.slice(-6).filter(x=>x&&['assistant','user'].includes(x.role)&&typeof x.content==='string').map(x=>({role:x.role,content:x.content.slice(0,1600)})):[];
   try{
-    const response=await fetch(base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:process.env.ORION_MODEL||'gpt-4.1-mini',messages:[{role:'system',content:instructions},...history,{role:'user',content:body.question.trim()}],max_completion_tokens:500}),signal:AbortSignal.timeout(25000)});
+    const response=await fetch((base.replace(/\/+$/,'').endsWith('/v1') ? base.replace(/\/+$/,'') : base.replace(/\/+$/,'')+'/v1')+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:process.env.ORION_MODEL||'gpt-4.1-mini',messages:[{role:'system',content:instructions},...history,{role:'user',content:body.question.trim()}],max_completion_tokens:500}),signal:AbortSignal.timeout(25000)});
     if(!response.ok)return json({error:'The AI service is temporarily unavailable.'},502);
     const result=await response.json(),answer=result.choices?.[0]?.message?.content;
     if(typeof answer!=='string'||!answer.trim())return json({error:'No answer was returned. Please try again.'},502);
