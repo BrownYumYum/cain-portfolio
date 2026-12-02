@@ -1,7 +1,70 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import OrionCampfire from '../components/OrionCampfire.astro';
-const prompts = ["What should I know about Cain?", "What drives him as an engineer?", "Walk me through something he built.", "How does he approach a difficult problem?", "How does his AI workforce work?", "What is he learning right now?", "What makes ORION different?"];
+const promptGroups = [
+  {
+    "title": "Get to know Cain",
+    "description": "The person behind the engineering.",
+    "items": [
+      [
+        "His story & motivation",
+        "What shaped Cain's career journey from medical laboratory science to software engineering, and what drives him today?"
+      ],
+      [
+        "How he thinks",
+        "How does Cain investigate difficult problems, learn unfamiliar technology, and validate his solutions?"
+      ],
+      [
+        "Values & teamwork",
+        "What has Cain shared about collaboration, feedback, mistakes and delivering reliable results?"
+      ],
+      [
+        "His next chapter",
+        "What kind of engineering challenges and mission does Cain want to contribute to next?"
+      ]
+    ]
+  },
+  {
+    "title": "Explore his engineering work",
+    "description": "Go beyond the project headlines.",
+    "items": [
+      [
+        "ORION Desktop",
+        "Walk me through ORION Desktop's architecture, model management, and measured performance results. What has been tested and what is still planned?"
+      ],
+      [
+        "JEANSRS.OPS",
+        "How does JEANSRS.OPS connect ERP data, operational workflows and its human-supervised AI workforce?"
+      ],
+      [
+        "Automation & data",
+        "How does Cain's Python automation and data infrastructure process vendor catalogs, detect price changes and generate reconciliation reports?"
+      ],
+      [
+        "Enterprise software",
+        "What has Cain built in enterprise migrations and B2B ordering? Explain the technical decisions and business problems involved."
+      ]
+    ]
+  },
+  {
+    "title": "Meet ORION",
+    "description": "Discover what this assistant can do.",
+    "items": [
+      [
+        "What can you do?",
+        "What can you help me explore, and how can I use Role Explorer to compare a PDF, Word document or pasted job description with Cain's documented experience?"
+      ],
+      [
+        "How were you built?",
+        "How did Cain build this portfolio assistant, and how does it differ from ORION Desktop?"
+      ],
+      [
+        "Explore the evidence",
+        "Which portfolio case studies and credentials should I read to understand Cain's technical experience? Point me to the relevant pages."
+      ]
+    ]
+  }
+];
 ---
 <Layout title="Ask ORION — Cain Macias" description="Private AI guide to my public engineering portfolio and professional experience.">
   <section class="orion-page" aria-labelledby="orion-title">
@@ -28,7 +91,8 @@ const prompts = ["What should I know about Cain?", "What drives him as an engine
         <p id="orion-error" role="alert" class="orion-error"></p>
       </div>
       <aside class="orion-side">
-        <section><h2>Start a conversation</h2><div class="orion-prompts">{prompts.map(q=><button type="button" data-question={q} disabled>› {q}</button>)}</div></section>
+        <section class="orion-discovery"><h2>Explore with ORION</h2><p class="discovery-intro">Choose a topic or ask something entirely your own. Suggested questions appear in the composer for you to edit before sending.</p>{promptGroups.map((group,index)=><details class="discovery-group" open={index===0}><summary><span>{group.title}</span><small>{group.description}</small></summary><div class="orion-prompts">{group.items.map(([label,q])=><button type="button" data-question={q} disabled title={q}>› {label}</button>)}</div></details>)}</section>
+        <section class="orion-capabilities" aria-labelledby="orion-capabilities-title"><p class="capability-kicker">✦ YOUR AI PORTFOLIO COMPANION</p><h2 id="orion-capabilities-title">More than a chat</h2><dl><div><dt>Get to know Cain</dt><dd>Explore his career journey, qualifications and approved professional reflections.</dd></div><div><dt>Understand the engineering</dt><dd>Discuss documented architecture, decisions, implementation details and demonstration results.</dd></div><div><dt>Compare a job description</dt><dd>Paste up to 12,000 characters or import PDF, DOCX or TXT files up to 2 MiB. Identify documented evidence, transferable skills and gaps. Not a hiring verdict.</dd></div></dl><button id="orion-role-shortcut" type="button" disabled>Open Role Explorer ↗</button><p class="capability-note">Unlock ORION to use these features. PDF analysis depends on provider compatibility; Word and text imports can be reviewed before sending. One analysis uses one question.</p><a href="/projects/">Browse all case studies ↗</a></section>
         <section><h2>About ORION</h2><p>ORION is my AI portfolio assistant, developed by Cain Macias and powered by a provider-hosted language model through Netlify AI Gateway. It shares its application identity with ORION Desktop, but is a separate web edition. It does not access private business systems or execute actions. Answers may be imperfect; verify important details in my case studies.</p><p>Please don't enter sensitive information. Your questions are processed by the AI provider; conversation text is held in this page for context and cleared on lock or refresh.</p><a href="/projects">Explore the case studies ↗</a></section>
       </aside>
     </div>
@@ -48,12 +112,14 @@ const prompts = ["What should I know about Cain?", "What drives him as an engine
   const unlockForm = document.querySelector<HTMLFormElement>('#orion-unlock-form')!;
   const questionForm = document.querySelector<HTMLFormElement>('#orion-question-form')!;
   const suggestions = [...document.querySelectorAll<HTMLButtonElement>('[data-question]')];
+  const roleShortcut=document.querySelector<HTMLButtonElement>('#orion-role-shortcut')!;
   let history: {role:'user'|'assistant',content:string}[] = [];
   let active=false, busy=false;
   const roleToggle=document.querySelector<HTMLButtonElement>('#orion-role-toggle')!,roleForm=document.querySelector<HTMLElement>('#orion-role-form')!,roleText=document.querySelector<HTMLTextAreaElement>('#orion-role-text')!,roleFile=document.querySelector<HTMLInputElement>('#orion-role-file')!,roleStatus=document.querySelector<HTMLElement>('#orion-role-file-status')!,roleSubmit=document.querySelector<HTMLButtonElement>('#orion-role-submit')!,roleClear=document.querySelector<HTMLButtonElement>('#orion-role-clear')!,pdfConsent=document.querySelector<HTMLElement>('#orion-pdf-consent')!,pdfApproved=document.querySelector<HTMLInputElement>('#orion-pdf-approved')!;
   let pdfData='',fileGeneration=0,importing=false;
   function clearRole(){fileGeneration++;importing=false;pdfData='';roleText.value='';roleFile.value='';roleStatus.textContent='';pdfApproved.checked=false;pdfConsent.hidden=true;roleText.disabled=false;syncComposer();}
   roleToggle.addEventListener('click',()=>{roleForm.hidden=!roleForm.hidden;roleToggle.setAttribute('aria-expanded',String(!roleForm.hidden));});
+  roleShortcut.addEventListener('click',()=>{if(roleShortcut.disabled||!active||busy)return;roleForm.hidden=false;roleToggle.setAttribute('aria-expanded','true');roleToggle.scrollIntoView({block:'center',behavior:'auto'});if(!roleText.disabled)roleText.focus({preventScroll:true});else roleFile.focus({preventScroll:true});});
   roleClear.addEventListener('click',clearRole);
   pdfApproved.addEventListener('change',syncComposer);
   roleFile.addEventListener('change',async()=>{
@@ -85,7 +151,7 @@ const prompts = ["What should I know about Cain?", "What drives him as an engine
     if(details){document.querySelector<HTMLElement>('#orion-access-summary')!.textContent=details.remaining+' of '+details.limit+' questions remaining';document.querySelector<HTMLElement>('#orion-access-expiry')!.textContent='Code expires '+new Date(details.expiresAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZoneName:undefined})+' (your local time).';}
     syncComposer();
   }
-  function syncComposer(){const unavailable=!active||busy||!!(accessDetails&&(accessDetails.remaining<=0||accessDetails.expiresAt<=Date.now()));sendButton.disabled=unavailable;roleSubmit.disabled=unavailable||importing||!!(pdfData&&!pdfApproved.checked);roleFile.disabled=unavailable||importing;roleClear.disabled=busy;roleToggle.disabled=!active||busy;suggestions.forEach(b=>b.disabled=unavailable);refreshAccessButton.disabled=busy||!active;}
+  function syncComposer(){const unavailable=!active||busy||!!(accessDetails&&(accessDetails.remaining<=0||accessDetails.expiresAt<=Date.now()));sendButton.disabled=unavailable;roleSubmit.disabled=unavailable||importing||!!(pdfData&&!pdfApproved.checked);roleFile.disabled=unavailable||importing;roleClear.disabled=busy;roleToggle.disabled=!active||busy;roleShortcut.disabled=unavailable;suggestions.forEach(b=>b.disabled=unavailable);refreshAccessButton.disabled=busy||!active;}
   async function refreshAccess(){const result=await api('status');if(!result.authenticated){setAccess(false);return;}renderAccess(result.welcome?.access||null);}
   refreshAccessButton.addEventListener('click',async()=>{if(busy||!active)return;busy=true;syncComposer();clearErrors();try{await refreshAccess();}catch(e){showError(e,'status');}finally{busy=false;syncComposer();}});
   class OrionRequestError extends Error {
@@ -212,7 +278,7 @@ const prompts = ["What should I know about Cain?", "What drives him as an engine
       if(name)document.documentElement.dataset.orionVisitor=name;else delete document.documentElement.dataset.orionVisitor;
       if(!messages.childElementCount){
         const greeting=(name?'Good to have you here, '+name+'.':'Good to have you here.')+' I’m ORION — Cain’s AI portfolio companion.';
-        add('assistant',greeting+(custom?'\n\n'+custom:'\n\nWe can talk through his projects, explore how he approaches a problem, or compare a role with his experience. Where shall we begin?'));
+        add('assistant',greeting+(custom?'\n\n'+custom:'\n\nI can introduce you to the person behind the projects, walk you through his engineering decisions, or compare a job description with his documented experience. Try a suggested question, or open Role Explorer to import a PDF, Word or text document. Where shall we begin?'));
       }
     }
   }
@@ -261,7 +327,7 @@ const prompts = ["What should I know about Cain?", "What drives him as an engine
       thinking.remove();status.textContent='Responding…';guideState('speaking');await revealAnswer(result.answer);clearRole();
     }catch(e){showError(e,'ask');}finally{thinking.remove();busy=false;lock.disabled=false;syncComposer();if(active){status.textContent='Access granted';guideState('idle');}}
   });
-  suggestions.forEach(b=>b.addEventListener('click',()=>{if(active&&!busy){question.value=b.dataset.question||'';questionForm.requestSubmit();}}));
+  suggestions.forEach(b=>b.addEventListener('click',()=>{if(active&&!busy&&!b.disabled){question.value=b.dataset.question||'';resizeComposer();questionForm.scrollIntoView({block:'nearest',behavior:'auto'});question.focus({preventScroll:true});}}));
   lock.addEventListener('click',async()=>{if(busy)return;clearErrors();try{await api('lock');setAccess(false);password.focus();}catch(e){showError(e,'lock');}});
   api('status').then(r=>{if(!busy){setAccess(r.authenticated===true,r.welcome);if(r.authenticated)guideState('unlocked');}}).catch(e=>{if(!busy)showError(e,'status');});
 </script>
@@ -363,4 +429,5 @@ const prompts = ["What should I know about Cain?", "What drives him as an engine
 :global(html[data-orion-state="denied"]) #orion-status,:global(html[data-orion-state="expired"]) #orion-status{color:#ffcfb5}
 @media(max-width:768px){.orion-page .orion-error:not(:empty){font-size:14px}}
 .orion-role-panel{padding:14px;margin:12px;border:1px solid #688653;border-radius:5px;background:#173829;color:#dce8ca}.orion-role-panel p{font-size:12px;line-height:1.55;margin:6px 0 10px;color:#c4d5be}.orion-role-panel label{display:block;font-size:13px;margin:12px 0 6px}.orion-role-panel textarea,.orion-role-panel input[type=file]{width:100%;box-sizing:border-box;background:#0b2118;color:#edf1dc;border:1px solid #6c8a58;border-radius:4px;padding:9px}.orion-role-panel button{background:#bad393;color:#152d1e;padding:8px 12px;border:1px solid #83a365;border-radius:4px;cursor:pointer;margin:4px 6px 4px 0}.orion-role-panel button:disabled{opacity:.5;cursor:not-allowed}
+.orion-discovery .discovery-intro,.orion-capabilities .capability-note{font-size:12px;line-height:1.6;color:#c4d5be}.discovery-group{border-top:1px solid #486749;padding:10px 0}.discovery-group summary{cursor:pointer;color:#e1edcc;font:600 14px/1.5 system-ui,sans-serif}.discovery-group summary small{display:block;margin:3px 0 0 17px;font:12px/1.5 system-ui,sans-serif;color:#bcd0b5}.discovery-group .orion-prompts{margin-top:9px}.discovery-group button:focus-visible,.orion-capabilities button:focus-visible{outline:2px solid #e5edb7;outline-offset:3px}.orion-capabilities .capability-kicker{font:600 10px/1.5 system-ui,sans-serif;letter-spacing:.08em;color:#c2daa0}.orion-capabilities dl{margin:12px 0}.orion-capabilities dl>div{border-bottom:1px solid #486749;padding:9px 0}.orion-capabilities dt{font:650 13px/1.5 system-ui,sans-serif;color:#e2efcf}.orion-capabilities dd{margin:4px 0 0;color:#c7d8bf;font:12px/1.6 system-ui,sans-serif}.orion-capabilities button{width:100%;background:#bad393;color:#152d1e;border:1px solid #83a365;border-radius:4px;padding:11px;font:600 13px system-ui,sans-serif;cursor:pointer}.orion-capabilities button:disabled{opacity:.55;cursor:not-allowed}
 </style>
