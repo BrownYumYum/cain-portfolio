@@ -1,6 +1,5 @@
 ---
-/* Public-safe snapshot from the sanitized registry exported 2026-12-01.
-   No live production connection or agent execution. */
+/* Agent configuration from the sanitized 2026-12-01 registry; aggregate run totals updated by portfolio owner 2026-12-02. No live production connection or agent execution. */
 const agents = [
   {name:'Summit',role:'Chief Executive Officer',parent:null,model:'Opus',tested:false,runs:0,completed:0,color:'#dfc782',glyph:'crown',description:'Reviews agent health, failures, stuck work, pending decisions and spend.',tools:'Team review · run review · system health · activity log',schedule:'Weekday evenings'},
   {name:'Atlas',role:'Chief Operations Auditor',parent:'Summit',model:'Sonnet',tested:true,runs:57,completed:25,color:'#9dcf91',glyph:'compass',description:'Reviews catalog, pricing and inventory discrepancies. ERP comparison is a designed responsibility; direct agent access to ERP is blocked.',tools:'Website audit · storefront product search · ERP item check (blocked)',schedule:'Weekday mornings'},
@@ -14,6 +13,7 @@ const agents = [
   {name:'Sentinel',role:'Sales Pipeline Watcher',parent:'Atlas',model:'Sonnet',tested:false,runs:3,completed:0,color:'#8ec9bb',glyph:'compass',description:'Flags expiring quotes, missed follow-ups and stale large deals.',tools:'Quote lookup',schedule:'Weekday mornings'},
   {name:'Vigil',role:'Project & Vision Reviewer',parent:'Atlas',model:'Opus',tested:false,runs:3,completed:0,color:'#dba6c9',glyph:'eye',description:'Reviews job photos and PDFs to assess installation and stage-gate readiness.',tools:'Job photo search · photo and document viewing',schedule:'Weekday mornings'},
 ];
+const runSnapshot = { date: 'DEC 2, 2026', configured: agents.length, agentsWithHistory: 11, successfulRuns: 84 };
 const paths: Record<string,string> = {crown:'M4 5h3v4h4V3h2v6h4V5h3v12H4z',compass:'M10 2h4v3h5v5h3v4h-3v5h-5v3h-4v-3H5v-5H2v-4h3V5h5z M13 7l-5 9 9-5z',shield:'M3 3h18v11h-3v4h-4v4h-4v-4H6v-4H3z',mail:'M2 5h20v14H2z M4 7l8 6 8-6v3l-8 6-8-6z',tool:'M4 3h12v4h-4v4l9 9-3 3-10-10H4z',book:'M2 3h9v17H2z M13 3h9v17h-9z',eye:'M2 10h3V7h4V5h6v2h4v3h3v4h-3v3h-4v2H9v-2H5v-3H2z M10 9v6h4V9z'};
 const workSessions: Record<string,{task:string,workload:string,findings:string,next:string,progress:number}> = {
   Summit:{task:'Reviewing team health',workload:'11 agent profiles',findings:'2 items for review',next:'Prepare leadership briefing',progress:82},
@@ -43,7 +43,7 @@ const groups = [
       <div><p class="workforce-kicker">JEANSRS.OPS // TEAM ROSTER</p><h3>Meet the agents</h3><p>Eleven specialized AI roles designed for enterprise operations, security, communications and project review. Explore the workforce in action and expand any agent to inspect its configuration.</p></div>
       <span class="workforce-mode">◇ INTERACTIVE SHOWCASE</span>
     </header>
-    <p class="workforce-disclosure">Activity, workload counts, findings and progress below are illustrative simulations, not live or historical production metrics. The implementation snapshot and agent configuration are based on the actual registry.</p>
+    <p class="workforce-disclosure">Activity, workload counts, findings and progress below are illustrative simulations, not live or historical production metrics. Agent configuration is based on the sanitized registry; aggregate execution totals are updated from owner-reported results.</p>
     <agent-work-demo class="workforce-demo" data-paused="false">
       <div class="demo-header"><div><span class="demo-dot" aria-hidden="true"></span><strong>Workforce at work</strong><small>WORK SESSION</small></div><button type="button" data-demo-toggle aria-pressed="false">Pause</button></div>
       <div class="demo-body">
@@ -53,11 +53,11 @@ const groups = [
       </div>
       
     </agent-work-demo>
-    <p class="workforce-snapshot-label">ACTUAL IMPLEMENTATION SNAPSHOT · DEC 1, 2026</p>
+    <p class="workforce-snapshot-label">IMPLEMENTATION SNAPSHOT · {runSnapshot.date}</p>
     <div class="workforce-metrics">
-      <div><strong>11</strong><span>Configured agents</span></div>
-      <div><strong>6</strong><span>Agents with run history</span></div>
-      <div><strong>2</strong><span>With successful runs</span></div>
+      <div><strong>{runSnapshot.configured}</strong><span>Configured agents</span></div>
+      <div><strong>{runSnapshot.agentsWithHistory}</strong><span>Agents with run history</span></div>
+      <div><strong>{runSnapshot.successfulRuns}</strong><span>Total successful runs</span></div>
       <div><strong>0 / 12</strong><span>Scheduled routines enabled</span></div>
     </div>
     {groups.map(group=>
@@ -77,7 +77,7 @@ const groups = [
                   <path d="M21 35h6v3h-6z" fill="var(--agent-accent)"/>
                   <g transform="translate(30 31) scale(.62)"><rect x="-2" y="-2" width="28" height="28" fill="#173327" stroke="var(--agent-accent)"/><path d={paths[a.glyph]} fill="var(--agent-accent)" fill-rule="evenodd"/></g>
                 </svg>
-                <div class="agent-summary"><strong>{a.name}</strong><span>{a.role}</span><small class:list={['agent-state',a.tested?'tested':'configured']}>{a.tested?'● Tested':'◇ Configured'}</small><span class="agent-demo-task"><i aria-hidden="true"></i>{workSessions[a.name].task}</span></div>
+                <div class="agent-summary"><strong>{a.name}</strong><span>{a.role}</span><small class:list={['agent-state',a.tested?'tested':'configured']}>{a.tested?'● Tested · Run history':'◇ Run history recorded'}</small><span class="agent-demo-task"><i aria-hidden="true"></i>{workSessions[a.name].task}</span></div>
                 <span class="agent-expand" aria-hidden="true">+</span>
               </summary>
               <div class="agent-detail">
@@ -97,7 +97,7 @@ const groups = [
         </div>
       </div>
     )}
-    <div class="workforce-guard" id="workforce-guardrails"><h4>Guardrails &amp; implementation status</h4><div class="guard-grid"><span>✓ Human approval for every agent</span><span>✓ Audited, one-level delegation</span><span>✓ Run and tool-call audit logging</span><span>✓ Metered budgets and pause switch</span><span>◇ All scheduled routines disabled</span><span>◇ Direct AI access to ERP blocked</span></div><p>Sanitized registry snapshot, December 1, 2026. Configured does not imply successful execution. Tested indicates automated test coverage or a completed run; Atlas and Warden have successful run history. This showcase is not a live control panel and cannot execute agents.</p></div>
+    <div class="workforce-guard" id="workforce-guardrails"><h4>Guardrails &amp; implementation status</h4><div class="guard-grid"><span>✓ Human approval for every agent</span><span>✓ Audited, one-level delegation</span><span>✓ Run and tool-call audit logging</span><span>✓ Metered budgets and pause switch</span><span>◇ All scheduled routines disabled</span><span>◇ Direct AI access to ERP blocked</span></div><p>Agent configuration and routine status are from the December 1, 2026 sanitized registry. Owner-reported execution update, December 2, 2026: all 11 agents have run history, with 84 successful runs in total. Per-agent success counts have not been refreshed; tested badges reflect the earlier verified snapshot. Scheduled routine status is unchanged from that snapshot. This showcase is not a live control panel and cannot execute agents.</p></div>
   </div>
 </section>
 <script>
