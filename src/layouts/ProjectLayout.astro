@@ -22,7 +22,9 @@ const slug=Astro.url.pathname.split('/').filter(Boolean).pop()||'';
 const index=projectShowcases.findIndex(p=>p.slug===slug);
 const prev=index>0?projectShowcases[index-1]:undefined;
 const next=index>=0?projectShowcases[index+1]:undefined;
-const hasVideo=slug==='orion-desktop'&&existsSync('public/orion/desktop-demo.mp4');
+const latestVideo=slug==='orion-desktop'&&existsSync('public/orion/desktop-demo-v0.2.3.mp4');
+const hasVideo=slug==='orion-desktop'&&(latestVideo||existsSync('public/orion/desktop-demo.mp4'));
+const videoPath=latestVideo?'/orion/desktop-demo-v0.2.3.mp4':'/orion/desktop-demo.mp4';
 const screenshots=[['model-hub.webp','Model Hub and live resource monitoring'],['identity.webp','Llama identity test'],['tutor.webp','Tutor response and performance diagnostics']].filter(([file])=>slug==='orion-desktop'&&existsSync('public/orion/'+file));
 ---
 <Layout title={`${title} | Cain Macias`} description={description}><div class="case-study-breadcrumb ref-reveal">
@@ -34,7 +36,7 @@ const screenshots=[['model-hub.webp','Model Hub and live resource monitoring'],[
   <ProjectShowcase slug={slug} />
   {slug==='orion-desktop' && (hasVideo||screenshots.length>0) && <section class="orion-evidence" aria-label="Actual application demonstration">
     <h2>Application in action</h2>
-    {hasVideo && <figure><video controls preload="none" playsinline aria-label="ORION Desktop v0.2.0 actual demonstration" src="/orion/desktop-demo.mp4"></video><figcaption>v0.2.0 screen recording. Waiting time is accelerated and labeled; no autoplay.</figcaption></figure>}
+    {hasVideo && <figure><video controls preload="none" playsinline aria-label={latestVideo?'ORION Desktop v0.2.3 application demonstration':'ORION Desktop v0.2.0 actual demonstration'} src={videoPath}></video><figcaption>{latestVideo?'v0.2.3 — Identity, model management, DeepSeek code generation, tutor mode and performance diagnostics. Three actual screen recordings combined; accelerated playback is labeled on screen. Silent demonstration.':'v0.2.0 screen recording. Waiting time is accelerated and labeled; no autoplay.'}</figcaption></figure>}
     {screenshots.map(([file,label])=><figure><a class="orion-image-trigger" data-gallery-image href={'/orion/'+file} target="_blank" rel="noopener noreferrer" aria-label={'Enlarge screenshot: '+label}><img src={'/orion/'+file} alt={label} loading="lazy" /><span class="orion-enlarge-label" aria-hidden="true">↗ Enlarge image</span></a><figcaption>{label}</figcaption></figure>)}
     {screenshots.length>0 && <dialog id="orion-image-viewer" class="orion-image-viewer" aria-labelledby="orion-viewer-title">
       <div class="orion-viewer-toolbar">
