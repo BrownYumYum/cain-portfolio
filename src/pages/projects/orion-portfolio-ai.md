@@ -7,7 +7,7 @@ category: "Full-stack AI · Serverless"
 
 # ORION AI — Portfolio Assistant
 
-ORION AI is the interactive guide built into this website. It helps recruiters explore my public engineering projects, experience and qualifications through conversation.
+ORION AI is the interactive guide I developed for this website. It helps recruiters explore my public engineering projects, experience and qualifications through conversation. It shares the ORION application identity with ORION Desktop while accurately distinguishing its own provider-hosted inference engine and the original model developer.
 
 [Launch Ask ORION →](/orion/) — access code required.
 
@@ -23,7 +23,7 @@ The visitor interface is designed to show remaining questions and expiration inf
 
 ## Engineering choices
 
-The application supplies public portfolio context and is instructed to distinguish implemented work from future plans. It does not have access to private employer records or business-system tools. The interface progressively reveals completed answers rather than claiming live token streaming.
+The application supplies public portfolio context and a consistent ORION identity through system instructions. It distinguishes the application developer, Cain Macias, from the underlying model developer and identifies the configured inference model when asked. This is application-level identity and attribution, not foundation-model training. It is instructed to distinguish implemented work from future plans. It does not have access to private employer records or business-system tools. The interface progressively reveals completed answers rather than claiming live token streaming.
 
 ## Current status
 

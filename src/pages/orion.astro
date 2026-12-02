@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import OrionCampfire from '../components/OrionCampfire.astro';
-const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS.OPS.", "What is his experience with MCP?", "How does he approach legacy ERP integration?", "What is his educational background?", "Is he open to relocation?"];
+const prompts = ["Who are you, who developed you, and what model powers you?", "How does the 11-agent workforce work?", "Tell me about JEANSRS.OPS.", "What is his experience with MCP?", "How does he approach legacy ERP integration?", "What is his educational background?", "Is he open to relocation?"];
 ---
 <Layout title="Ask ORION — Cain Macias" description="Private AI guide to my public engineering portfolio and professional experience.">
   <section class="orion-page" aria-labelledby="orion-title">
@@ -29,7 +29,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
       </div>
       <aside class="orion-side">
         <section><h2>Things you can ask</h2><div class="orion-prompts">{prompts.map(q=><button type="button" data-question={q} disabled>› {q}</button>)}</div></section>
-        <section><h2>About ORION</h2><p>ORION uses a language model grounded in my public portfolio. It does not access private business systems or execute actions. Answers may be imperfect; verify important details in my case studies.</p><p>Please don't enter sensitive information. Your questions are processed by the AI provider; conversation text is held in this page for context and cleared on lock or refresh.</p><a href="/projects">Explore the case studies ↗</a></section>
+        <section><h2>About ORION</h2><p>ORION is my AI portfolio assistant, developed by Cain Macias and powered by a provider-hosted language model through Netlify AI Gateway. It shares its application identity with ORION Desktop, but is a separate web edition. It does not access private business systems or execute actions. Answers may be imperfect; verify important details in my case studies.</p><p>Please don't enter sensitive information. Your questions are processed by the AI provider; conversation text is held in this page for context and cleared on lock or refresh.</p><a href="/projects">Explore the case studies ↗</a></section>
       </aside>
     </div>
   </section>
@@ -185,7 +185,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
       const custom=typeof welcome?.welcomeMessage==='string'?welcome.welcomeMessage.trim().slice(0,500):'';
       if(name)document.documentElement.dataset.orionVisitor=name;else delete document.documentElement.dataset.orionVisitor;
       if(!messages.childElementCount){
-        const greeting=(name?'Welcome, '+name+'!':'Welcome!')+' I’m ORION, your guide to this engineering portfolio.';
+        const greeting=(name?'Welcome, '+name+'!':'Welcome!')+' I’m ORION, an AI portfolio assistant developed by Cain Macias. I’m here to help you explore his engineering work.';
         add('assistant',greeting+(custom?'\n\n'+custom:'\n\nAsk me about the projects, engineering decisions, credentials or professional background represented here.'));
       }
     }
