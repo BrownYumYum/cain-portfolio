@@ -1,0 +1,140 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="ORION Access Manager" description="Private ORION administration">
+  <section class="access-manager" aria-labelledby="admin-title">
+    <header><p class="admin-kicker">✦ PRIVATE ADMINISTRATION</p><h1 id="admin-title">ORION Access Manager</h1><p>Generate, track and revoke recruiter access codes.</p><a href="/orion">← Return to ORION</a></header>
+    <p id="admin-error" role="alert" class="admin-error"></p>
+    <div id="admin-embed-notice" class="admin-embed-notice" hidden><p><strong>Open the Access Manager in its own tab to sign in.</strong> This page is being shown inside another site, such as a preview panel. For your security, the administrator session cookie only works when the Access Manager is open directly in your browser.</p><a href="/orion/admin/" target="_blank" rel="noopener">Open Access Manager in a new tab ↗</a></div>
+    <div id="admin-login" class="admin-panel">
+      <h2>Administrator sign-in</h2><p>Use your separate administrator password, not a visitor code.</p>
+      <form id="admin-login-form"><label for="admin-password">Administrator password</label><input id="admin-password" type="password" autocomplete="current-password" maxlength="256" required/><button type="submit">Unlock Access Manager</button></form>
+    </div>
+    <div id="admin-dashboard" hidden>
+      <div class="admin-toolbar"><span id="admin-mode"></span><button id="admin-refresh" type="button">Refresh</button><button id="admin-lock" type="button">Sign out</button></div>
+      <div class="admin-stats"><div><strong id="active-count">—</strong><span>Active codes</span></div><div><strong id="used-count">—</strong><span>Questions reserved</span></div><div><strong id="remaining-count">—</strong><span>Available questions</span></div></div>
+      <div class="admin-panel">
+        <h2>Generate access code</h2><p>Use a company or recruiting label. Avoid sensitive personal information.</p>
+        <form id="admin-create-form" class="admin-create"><div><label for="code-label">Label</label><input id="code-label" maxlength="100" required placeholder="Recruiting contact"/></div><div><label for="code-days">Valid for (days)</label><input id="code-days" type="number" min="1" max="90" value="30" required/></div><div><label for="code-limit">Question allowance</label><input id="code-limit" type="number" min="1" max="500" value="50" required/></div><div class="welcome-settings"><label for="code-display-name">Visitor display name (optional)</label><input id="code-display-name" maxlength="80" placeholder="e.g. Natalie"/><label for="code-welcome-message">Custom welcome message (optional)</label><textarea id="code-welcome-message" maxlength="500" rows="3" placeholder="Thank you for taking the time to explore my work."></textarea><p>Only the code holder sees these fields. Leave blank for a generic welcome. The internal label stays private.</p></div><button type="submit">Generate code</button></form>
+        <div id="new-code-panel" class="admin-new-code" hidden><strong>Copy this code now. It cannot be recovered later.</strong><output id="new-code"></output><button id="copy-code" type="button">Copy access code</button><button id="clear-code" type="button">Hide code</button><p id="copy-feedback" role="status"></p></div>
+      </div>
+      <section class="admin-panel"><h2>Issued codes</h2><p>Revocation blocks new AI requests; a running request may finish. Failed AI requests count toward the allowance.</p><div id="admin-codes" class="admin-codes"></div></section>
+      <p class="admin-footnote">Only code metadata and usage counters are stored. No visitor chat text or plaintext access codes are saved by this feature. AI provider processing policies apply. Shared password users are not included in code quotas.</p>
+    </div>
+  </section>
+</Layout>
+<script>
+  const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+  const login=$('admin-login'),dashboard=$('admin-dashboard'),error=$('admin-error'),password=$<HTMLInputElement>('admin-password');
+  const label=$<HTMLInputElement>('code-label'),days=$<HTMLInputElement>('code-days'),limit=$<HTMLInputElement>('code-limit');
+  const displayName=$<HTMLInputElement>('code-display-name'),welcomeMessage=$<HTMLTextAreaElement>('code-welcome-message');
+  const codePanel=$('new-code-panel'),codeOutput=$('new-code'),list=$('admin-codes');
+  let busy=false;
+  function clearCode(){codeOutput.textContent='';codePanel.hidden=true;$('copy-feedback').textContent='';}
+  function access(ok:boolean){login.hidden=ok;dashboard.hidden=!ok;if(!ok){clearCode();list.replaceChildren();for(const id of ['active-count','used-count','remaining-count'])$(id).textContent='—';$('admin-mode').textContent='';}}
+  async function api(action:string,payload:Record<string,unknown>={}){
+    const r=await fetch('/api/orion-admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
+    const data=await r.json().catch(()=>({error:'Access Manager is unavailable.'}));
+    if(r.status===401&&action!=='unlock')access(false);
+    if(!r.ok)throw Error(data.error||'Request failed.');
+    return data;
+  }
+  type Code={id:string,label:string,hint:string,createdAt:number,expiresAt:number,revokedAt:number|null,limit:number,used:number,lastUsedAt:number|null,displayName?:string,welcomeMessage?:string};
+  function el<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls=''){const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x;}
+  const date=(value:number)=>new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+  function active(c:Code){return !c.revokedAt&&c.expiresAt>Date.now()&&c.used<c.limit;}
+  async function refresh(){
+    const data=await api('list');const codes:Code[]=data.codes;
+    $('active-count').textContent=String(codes.filter(active).length);
+    $('used-count').textContent=String(codes.reduce((a,c)=>a+c.used,0));
+    $('remaining-count').textContent=String(codes.filter(active).reduce((a,c)=>a+c.limit-c.used,0));
+    $('admin-mode').textContent=data.sharedEnabled?'Shared password enabled (not quota-limited)':'Individual codes only';
+    list.replaceChildren();if(!codes.length)list.append(el('p','No codes issued yet.'));
+    for(const c of codes){
+      const item=el('article','','admin-code-card'),top=el('div','','admin-code-top');
+      top.append(el('strong',c.label),el('span',c.revokedAt?'Revoked':c.expiresAt<=Date.now()?'Expired':c.used>=c.limit?'Exhausted':'Active','code-status '+(active(c)?'active':'')));
+      item.append(top,el('p',c.hint+' · Expires '+date(c.expiresAt)),el('p',c.used+' / '+c.limit+' questions · Last used '+(c.lastUsedAt?date(c.lastUsedAt):'Never')));
+      const progress=el('progress');progress.max=c.limit;progress.value=c.used;progress.setAttribute('aria-label','Question allowance used');item.append(progress);
+      if(!c.revokedAt){const b=el('button','Revoke access','revoke-button');b.type='button';b.addEventListener('click',()=>run(async()=>{if(!window.confirm('Revoke '+c.label+'?'))return;await api('revoke',{id:c.id});await refresh();}));item.append(b);}
+      if(!c.revokedAt){
+        const details=el('details','','welcome-editor'),summary=el('summary','Personalize welcome'),form=el('form');
+        const nameLabel=el('label','Visitor display name'),nameInput=el('input');nameInput.id='name-'+c.id;nameLabel.htmlFor=nameInput.id;nameInput.maxLength=80;nameInput.value=c.displayName||'';
+        const welcomeLabel=el('label','Custom welcome message'),welcomeInput=el('textarea');welcomeInput.id='welcome-'+c.id;welcomeLabel.htmlFor=welcomeInput.id;welcomeInput.maxLength=500;welcomeInput.rows=3;welcomeInput.value=c.welcomeMessage||'';
+        const save=el('button','Save welcome');save.type='submit';
+        form.append(nameLabel,nameInput,welcomeLabel,welcomeInput,el('p','These fields are shown only to visitors using this code. Leave blank for the default greeting.'),save);
+        form.addEventListener('submit',e=>{e.preventDefault();void run(async()=>{await api('personalize',{id:c.id,displayName:nameInput.value,welcomeMessage:welcomeInput.value});await refresh();});});
+        details.append(summary,form);item.append(details);
+      }
+      list.append(item);
+    }
+  }
+  async function run(fn:()=>Promise<void>){if(busy)return;busy=true;error.textContent='';const buttons=[...document.querySelectorAll<HTMLButtonElement>('.access-manager button')];buttons.forEach(b=>b.disabled=true);try{await fn();}catch(e){error.textContent=e instanceof Error?e.message:'Request failed.';}finally{busy=false;buttons.forEach(b=>b.disabled=false);}}
+  const embedNotice=$('admin-embed-notice');
+  let framed=false;try{framed=window.self!==window.top;}catch{framed=true;}
+  if(framed)embedNotice.hidden=false;
+  // Confirm the browser actually stored and returned the HttpOnly session cookie before opening the
+  // dashboard. Browsers withhold SameSite=Strict cookies inside cross-site frames or when cookies are blocked.
+  $('admin-login-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{try{
+    await api('unlock',{password:password.value});
+    const check=await api('status');
+    if(check.authenticated!==true){embedNotice.hidden=false;throw Error(framed?'Your password was accepted, but the browser blocked the secure session cookie because this page is shown inside another site. Open the Access Manager in a new tab and sign in there.':'Your password was accepted, but the browser did not keep the secure session cookie. Allow cookies for this site (or leave private browsing), then sign in again.');}
+    access(true);await refresh();
+  }finally{password.value='';}});});
+  $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber,displayName:displayName.value,welcomeMessage:welcomeMessage.value});codeOutput.textContent=data.code;codePanel.hidden=false;label.value='';displayName.value='';welcomeMessage.value='';await refresh();});});
+  $('copy-code').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeOutput.textContent||'');$('copy-feedback').textContent='Copied.';}catch{$('copy-feedback').textContent='Select the displayed code and copy it manually.';}});
+  $('clear-code').addEventListener('click',clearCode);
+  $('admin-refresh').addEventListener('click',()=>void run(refresh));
+  $('admin-lock').addEventListener('click',()=>void run(async()=>{await api('lock');access(false);password.focus();}));
+  void run(async()=>{const data=await api('status');access(data.authenticated===true);if(data.authenticated)await refresh();});
+</script>
+<style>
+.access-manager{max-width:960px;margin:32px auto 64px;color:#e6eddb}
+.access-manager header{margin-bottom:22px;text-shadow:0 2px 8px #091b12}
+.admin-kicker{font:12px 'DM Mono',monospace;color:#b9d398;letter-spacing:.05em}
+.access-manager h1{font-size:clamp(26px,4vw,39px);color:#edf1cd;margin:7px 0}
+.access-manager h2{font-size:20px;color:#dceac6;margin:0 0 10px}
+.access-manager p{font-size:14px;line-height:1.65;color:#c4d5be}
+.access-manager a{color:#d0e4a9;text-decoration:underline}
+.admin-panel{background:#102b20;border:1px solid #6b8953;border-radius:5px;padding:20px;margin:16px 0}
+.admin-panel form{display:grid;gap:9px}
+#admin-login form{max-width:390px;margin:20px 0 0}
+.access-manager label{display:block;font-size:13px;color:#d4e4bd;margin-bottom:5px}
+.access-manager input{width:100%;min-width:0;background:#091f17;border:1px solid #6c8a58;color:#edf1dc;padding:11px;font:16px system-ui;border-radius:4px}
+.access-manager button{background:#bad393;color:#152d1e;font:600 13px system-ui;border:1px solid #83a365;padding:11px 13px;border-radius:4px;cursor:pointer}
+.access-manager button:disabled{opacity:.55;cursor:not-allowed}
+.admin-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-toolbar span{flex:1;font-size:13px;color:#cbdab5}
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.admin-stats div{padding:17px;background:#173829;border:1px solid #60834d;border-radius:4px;display:flex;flex-direction:column;gap:5px}
+.admin-stats strong{font-size:28px;color:#dceeb4}
+.admin-stats span{font-size:12px;color:#c4d5be}
+.admin-panel .admin-create{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:10px}
+.admin-new-code{margin-top:18px;padding:14px;border:1px solid #9fb777;background:#244430}
+.admin-new-code output{display:block;overflow-wrap:anywhere;user-select:all;font:15px monospace;color:#eff5d0;padding:12px 0}
+.admin-new-code button{margin:3px 6px 0 0}
+.admin-codes{display:grid;gap:9px}
+.admin-codes :global(.admin-code-card){background:#173729;border:1px solid #486b43;border-radius:4px;padding:13px}
+.admin-codes :global(.admin-code-top){display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-codes :global(.code-status){font-size:12px;color:#e3b89b}
+.admin-codes :global(.code-status.active){color:#c2df9d}
+.admin-codes :global(.admin-code-card p){font:13px/1.5 system-ui;color:#c5d7be;margin:6px 0}
+.admin-codes :global(progress){display:block;width:100%;height:8px;accent-color:#a7c985;margin:8px 0}
+.admin-codes :global(.revoke-button){background:#492c27;color:#f4cdb6;border:1px solid #a67862;padding:7px 10px;border-radius:3px;cursor:pointer}
+.admin-error:not(:empty){background:#402a25;color:#ffe2cd;padding:12px;border:1px solid #ba826a;border-radius:4px}
+.admin-footnote{font-size:12px!important}
+.admin-embed-notice{background:#2c3a22;border:1px solid #a7c27a;border-radius:4px;padding:12px 14px;margin:12px 0}
+.admin-embed-notice p{margin:0 0 8px}
+.admin-embed-notice a{font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:720px){.access-manager{margin:20px auto 40px}.admin-panel{padding:14px}.admin-panel .admin-create{grid-template-columns:1fr 1fr}.admin-create>div:first-child,.admin-create>button{grid-column:1/-1}.admin-stats div{padding:10px}.admin-stats strong{font-size:22px}}
+
+.welcome-settings{grid-column:1/-1;display:grid;gap:7px}
+.welcome-settings p{margin:0;font-size:12px}
+.access-manager textarea,.admin-codes :global(.welcome-editor input),.admin-codes :global(.welcome-editor textarea){width:100%;min-width:0;box-sizing:border-box;background:#091f17;border:1px solid #6c8a58;color:#edf1dc;padding:10px;border-radius:4px;font:16px system-ui}
+.access-manager textarea,.admin-codes :global(.welcome-editor textarea){resize:vertical}
+.admin-codes :global(.welcome-editor){margin-top:12px;border-top:1px solid #486b43;padding-top:10px}
+.admin-codes :global(.welcome-editor summary){cursor:pointer;color:#d3e6b6;font-size:13px}
+.admin-codes :global(.welcome-editor form){display:grid;gap:7px;margin-top:10px}
+.admin-codes :global(.welcome-editor label){color:#d4e4bd;font-size:13px}
+.admin-codes :global(.welcome-editor button){background:#bad393;color:#152d1e;border:1px solid #83a365;padding:9px;border-radius:4px;cursor:pointer}
+</style>

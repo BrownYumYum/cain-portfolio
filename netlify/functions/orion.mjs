@@ -1,6 +1,7 @@
 import { createHmac, createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import { knowledge } from '../orion/knowledge.mjs';
+import { sharedEnabled,configured,findCode,guest,reserve,token,GUEST_TTL,guestWelcome } from '../orion/access.mjs';
 // Netlify AI Gateway: no external API key. The modern Functions runtime injects
 // ANTHROPIC_API_KEY/ANTHROPIC_BASE_URL, which the SDK's default constructor reads.
 // If those provider variables are absent (e.g. a deploy created before AI Gateway
@@ -35,21 +36,37 @@ export default async function handler(req){
   if(req.headers.get('origin')!==new URL(req.url).origin)return json({error:'Request not permitted'},403);
   if(!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid request'},415);
   const pwd=secret();
-  if(pwd.length<16)return json({error:'ORION access has not been configured yet.'},503);
+  if(!sharedEnabled()&&!configured())return json({error:'ORION access has not been configured yet.'},503);
   let body;
   try{const raw=await req.text();if(raw.length>18000)return json({error:'Request too large'},413);body=JSON.parse(raw);}catch{return json({error:'Invalid request'},400);}
   if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Invalid request'},400);
-  const authenticated=valid(req,pwd);
-  if(body.action==='status')return json({authenticated});
   if(body.action==='lock')return json({ok:true},200,{'Set-Cookie':cookie('',0)});
-  if(body.action==='unlock'){
-    if(typeof body.password!=='string'||body.password.length>256||!same(body.password,pwd))return json({error:'Incorrect access password.'},401);
-    const payload=(Math.floor(Date.now()/1000)+TTL)+'.'+randomBytes(16).toString('base64url');
-    return json({ok:true},200,{'Set-Cookie':cookie(payload+'.'+signature(payload,pwd),TTL)});
-  }
-  if(body.action!=='ask')return json({error:'Invalid action'},400);
-  if(!authenticated)return json({error:'Session expired. Unlock ORION again.'},401);
-  if(typeof body.question!=='string'||!body.question.trim()||body.question.length>1200)return json({error:'Enter a question of up to 1200 characters.'},400);
+  const shared=sharedEnabled()&&valid(req,pwd);
+  let id=null;
+  try{
+    if(body.action==='unlock'){
+      if(typeof body.password!=='string'||body.password.length>256)return json({error:'Incorrect access password.'},401);
+      if(sharedEnabled()&&same(body.password,pwd)){
+        const payload=(Math.floor(Date.now()/1000)+TTL)+'.'+randomBytes(16).toString('base64url');
+        return json({ok:true},200,{'Set-Cookie':cookie(payload+'.'+signature(payload,pwd),TTL)});
+      }
+      id=await findCode(req,body.password.trim());
+      if(!id)return json({error:'Incorrect or expired access code.'},401);
+      const welcome=await guestWelcome(req,id);
+      if(!welcome)return json({error:'Incorrect or expired access code.'},401);
+      return json({ok:true,welcome},200,{'Set-Cookie':cookie(token(req,'guest',id,GUEST_TTL),GUEST_TTL)});
+    }
+    if(!shared)id=await guest(req);
+    if(body.action==='status'){
+      if(shared)return json({authenticated:true});
+      const welcome=id?await guestWelcome(req,id):null;
+      return json(welcome?{authenticated:true,welcome}:{authenticated:false});
+    }
+    if(body.action!=='ask')return json({error:'Invalid action'},400);
+    if(!shared&&!id)return json({error:'Session expired. Unlock ORION again.'},401);
+    if(typeof body.question!=='string'||!body.question.trim()||body.question.length>1200)return json({error:'Enter a question of up to 1200 characters.'},400);
+    if(!shared&&!await reserve(req,id))return json({error:'Access code question limit reached or access revoked.'},429);
+  }catch(e){console.warn('[ORION] access storage unavailable',{type:e?.name||'Error'});return json({error:'Access verification temporarily unavailable.'},503);}
   const history=Array.isArray(body.history)?body.history.slice(-6).filter(x=>x&&['assistant','user'].includes(x.role)&&typeof x.content==='string'&&x.content.trim()).map(x=>({role:x.role,content:x.content.slice(0,1600)})):[];
   while(history.length&&history[0].role!=='user')history.shift();
   const messages=[];
