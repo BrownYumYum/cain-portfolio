@@ -59,9 +59,9 @@ export async function reserve(req,id){
     c.used++;c.lastUsedAt=Date.now();return {write:true,value:true};
   });
 }
-export async function issue(req,label,days,limit){
+export async function issue(req,label,days,limit,displayName='',welcomeMessage=''){
   const code='ORN-'+randomBytes(24).toString('base64url');
-  const record={id:randomBytes(16).toString('hex'),hash:hash(code),hint:'ORN-…'+code.slice(-4),label,createdAt:Date.now(),expiresAt:Date.now()+days*86400000,revokedAt:null,used:0,limit,lastUsedAt:null};
+  const record={id:randomBytes(16).toString('hex'),hash:hash(code),hint:'ORN-…'+code.slice(-4),label,displayName,welcomeMessage,createdAt:Date.now(),expiresAt:Date.now()+days*86400000,revokedAt:null,used:0,limit,lastUsedAt:null};
   return changeRegistry(req,data=>{
     if(data.codes.length>=250)return {write:false,value:null};
     data.codes.unshift(record);return {write:true,value:{code,expiresAt:record.expiresAt,limit}};
@@ -73,5 +73,21 @@ export async function revoke(req,id){
     if(!c)return {write:false,value:false};
     if(c.revokedAt)return {write:false,value:true};
     c.revokedAt=Date.now();return {write:true,value:true};
+  });
+}
+
+export async function guestWelcome(req,id){
+  const {data}=await readRegistry(req);
+  const c=data.codes.find(c=>c.id===id);
+  if(!current(c))return null;
+  // Internal labels stay private. Return only explicitly visitor-facing fields.
+  return {displayName:typeof c.displayName==='string'?c.displayName.slice(0,80):'',welcomeMessage:typeof c.welcomeMessage==='string'?c.welcomeMessage.slice(0,500):''};
+}
+export async function personalize(req,id,displayName,welcomeMessage){
+  return changeRegistry(req,data=>{
+    const c=data.codes.find(c=>c.id===id);
+    if(!c||c.revokedAt)return {write:false,value:false};
+    c.displayName=displayName;c.welcomeMessage=welcomeMessage;
+    return {write:true,value:true};
   });
 }

@@ -14,7 +14,7 @@ import Layout from '../../layouts/Layout.astro';
       <div class="admin-stats"><div><strong id="active-count">—</strong><span>Active codes</span></div><div><strong id="used-count">—</strong><span>Questions reserved</span></div><div><strong id="remaining-count">—</strong><span>Available questions</span></div></div>
       <div class="admin-panel">
         <h2>Generate access code</h2><p>Use a company or recruiting label. Avoid sensitive personal information.</p>
-        <form id="admin-create-form" class="admin-create"><div><label for="code-label">Label</label><input id="code-label" maxlength="100" required placeholder="Recruiting contact"/></div><div><label for="code-days">Valid for (days)</label><input id="code-days" type="number" min="1" max="90" value="30" required/></div><div><label for="code-limit">Question allowance</label><input id="code-limit" type="number" min="1" max="500" value="50" required/></div><button type="submit">Generate code</button></form>
+        <form id="admin-create-form" class="admin-create"><div><label for="code-label">Label</label><input id="code-label" maxlength="100" required placeholder="Recruiting contact"/></div><div><label for="code-days">Valid for (days)</label><input id="code-days" type="number" min="1" max="90" value="30" required/></div><div><label for="code-limit">Question allowance</label><input id="code-limit" type="number" min="1" max="500" value="50" required/></div><div class="welcome-settings"><label for="code-display-name">Visitor display name (optional)</label><input id="code-display-name" maxlength="80" placeholder="e.g. Natalie"/><label for="code-welcome-message">Custom welcome message (optional)</label><textarea id="code-welcome-message" maxlength="500" rows="3" placeholder="Thank you for taking the time to explore my work."></textarea><p>Only the code holder sees these fields. Leave blank for a generic welcome. The internal label stays private.</p></div><button type="submit">Generate code</button></form>
         <div id="new-code-panel" class="admin-new-code" hidden><strong>Copy this code now. It cannot be recovered later.</strong><output id="new-code"></output><button id="copy-code" type="button">Copy access code</button><button id="clear-code" type="button">Hide code</button><p id="copy-feedback" role="status"></p></div>
       </div>
       <section class="admin-panel"><h2>Issued codes</h2><p>Revocation blocks new AI requests; a running request may finish. Failed AI requests count toward the allowance.</p><div id="admin-codes" class="admin-codes"></div></section>
@@ -26,6 +26,7 @@ import Layout from '../../layouts/Layout.astro';
   const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
   const login=$('admin-login'),dashboard=$('admin-dashboard'),error=$('admin-error'),password=$<HTMLInputElement>('admin-password');
   const label=$<HTMLInputElement>('code-label'),days=$<HTMLInputElement>('code-days'),limit=$<HTMLInputElement>('code-limit');
+  const displayName=$<HTMLInputElement>('code-display-name'),welcomeMessage=$<HTMLTextAreaElement>('code-welcome-message');
   const codePanel=$('new-code-panel'),codeOutput=$('new-code'),list=$('admin-codes');
   let busy=false;
   function clearCode(){codeOutput.textContent='';codePanel.hidden=true;$('copy-feedback').textContent='';}
@@ -37,7 +38,7 @@ import Layout from '../../layouts/Layout.astro';
     if(!r.ok)throw Error(data.error||'Request failed.');
     return data;
   }
-  type Code={id:string,label:string,hint:string,createdAt:number,expiresAt:number,revokedAt:number|null,limit:number,used:number,lastUsedAt:number|null};
+  type Code={id:string,label:string,hint:string,createdAt:number,expiresAt:number,revokedAt:number|null,limit:number,used:number,lastUsedAt:number|null,displayName?:string,welcomeMessage?:string};
   function el<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls=''){const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x;}
   const date=(value:number)=>new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
   function active(c:Code){return !c.revokedAt&&c.expiresAt>Date.now()&&c.used<c.limit;}
@@ -54,12 +55,21 @@ import Layout from '../../layouts/Layout.astro';
       item.append(top,el('p',c.hint+' · Expires '+date(c.expiresAt)),el('p',c.used+' / '+c.limit+' questions · Last used '+(c.lastUsedAt?date(c.lastUsedAt):'Never')));
       const progress=el('progress');progress.max=c.limit;progress.value=c.used;progress.setAttribute('aria-label','Question allowance used');item.append(progress);
       if(!c.revokedAt){const b=el('button','Revoke access','revoke-button');b.type='button';b.addEventListener('click',()=>run(async()=>{if(!window.confirm('Revoke '+c.label+'?'))return;await api('revoke',{id:c.id});await refresh();}));item.append(b);}
+      if(!c.revokedAt){
+        const details=el('details','','welcome-editor'),summary=el('summary','Personalize welcome'),form=el('form');
+        const nameLabel=el('label','Visitor display name'),nameInput=el('input');nameInput.id='name-'+c.id;nameLabel.htmlFor=nameInput.id;nameInput.maxLength=80;nameInput.value=c.displayName||'';
+        const welcomeLabel=el('label','Custom welcome message'),welcomeInput=el('textarea');welcomeInput.id='welcome-'+c.id;welcomeLabel.htmlFor=welcomeInput.id;welcomeInput.maxLength=500;welcomeInput.rows=3;welcomeInput.value=c.welcomeMessage||'';
+        const save=el('button','Save welcome');save.type='submit';
+        form.append(nameLabel,nameInput,welcomeLabel,welcomeInput,el('p','These fields are shown only to visitors using this code. Leave blank for the default greeting.'),save);
+        form.addEventListener('submit',e=>{e.preventDefault();void run(async()=>{await api('personalize',{id:c.id,displayName:nameInput.value,welcomeMessage:welcomeInput.value});await refresh();});});
+        details.append(summary,form);item.append(details);
+      }
       list.append(item);
     }
   }
   async function run(fn:()=>Promise<void>){if(busy)return;busy=true;error.textContent='';const buttons=[...document.querySelectorAll<HTMLButtonElement>('.access-manager button')];buttons.forEach(b=>b.disabled=true);try{await fn();}catch(e){error.textContent=e instanceof Error?e.message:'Request failed.';}finally{busy=false;buttons.forEach(b=>b.disabled=false);}}
   $('admin-login-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{try{await api('unlock',{password:password.value});access(true);await refresh();}finally{password.value='';}});});
-  $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber});codeOutput.textContent=data.code;codePanel.hidden=false;label.value='';await refresh();});});
+  $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber,displayName:displayName.value,welcomeMessage:welcomeMessage.value});codeOutput.textContent=data.code;codePanel.hidden=false;label.value='';displayName.value='';welcomeMessage.value='';await refresh();});});
   $('copy-code').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeOutput.textContent||'');$('copy-feedback').textContent='Copied.';}catch{$('copy-feedback').textContent='Select the displayed code and copy it manually.';}});
   $('clear-code').addEventListener('click',clearCode);
   $('admin-refresh').addEventListener('click',()=>void run(refresh));
@@ -103,4 +113,14 @@ import Layout from '../../layouts/Layout.astro';
 .admin-footnote{font-size:12px!important}
 [hidden]{display:none!important}
 @media(max-width:720px){.access-manager{margin:20px auto 40px}.admin-panel{padding:14px}.admin-panel .admin-create{grid-template-columns:1fr 1fr}.admin-create>div:first-child,.admin-create>button{grid-column:1/-1}.admin-stats div{padding:10px}.admin-stats strong{font-size:22px}}
+
+.welcome-settings{grid-column:1/-1;display:grid;gap:7px}
+.welcome-settings p{margin:0;font-size:12px}
+.access-manager textarea,.admin-codes :global(.welcome-editor input),.admin-codes :global(.welcome-editor textarea){width:100%;min-width:0;box-sizing:border-box;background:#091f17;border:1px solid #6c8a58;color:#edf1dc;padding:10px;border-radius:4px;font:16px system-ui}
+.access-manager textarea,.admin-codes :global(.welcome-editor textarea){resize:vertical}
+.admin-codes :global(.welcome-editor){margin-top:12px;border-top:1px solid #486b43;padding-top:10px}
+.admin-codes :global(.welcome-editor summary){cursor:pointer;color:#d3e6b6;font-size:13px}
+.admin-codes :global(.welcome-editor form){display:grid;gap:7px;margin-top:10px}
+.admin-codes :global(.welcome-editor label){color:#d4e4bd;font-size:13px}
+.admin-codes :global(.welcome-editor button){background:#bad393;color:#152d1e;border:1px solid #83a365;padding:9px;border-radius:4px;cursor:pointer}
 </style>
