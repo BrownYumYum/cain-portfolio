@@ -1,4 +1,4 @@
-import {origin,secret,configured,equal,json,cookie,token,verify,ADMIN_TTL,sharedEnabled,readRegistry,issue,revoke,personalize} from '../orion/access.mjs';
+import {origin,secret,configured,equal,json,cookie,token,verify,ADMIN_TTL,sharedEnabled,readRegistry,issue,revoke,personalize,extendAccess,usageStats} from '../orion/access.mjs';
 const name='orion_admin',path='/api/orion-admin';
 export default async function handler(req){
   if(req.method!=='POST')return json({error:'Method not allowed'},405);
@@ -19,7 +19,7 @@ export default async function handler(req){
     const validWelcome=()=> (body.displayName===undefined||typeof body.displayName==='string'&&body.displayName.trim().length<=80)&&(body.welcomeMessage===undefined||typeof body.welcomeMessage==='string'&&body.welcomeMessage.trim().length<=500);
     if(body.action==='list'){
       const {data}=await readRegistry(req);
-      return json({codes:data.codes.map(({hash,...safe})=>safe),sharedEnabled:sharedEnabled()});
+      return json({codes:data.codes.map(({hash,...safe})=>safe),sharedEnabled:sharedEnabled(),sharedUsage:usageStats(data.sharedUsage),model:process.env.ORION_MODEL||'claude-haiku-5-5'});
     }
     if(body.action==='create'){
       const label=typeof body.label==='string'?body.label.trim():'';
@@ -32,6 +32,12 @@ export default async function handler(req){
     if(body.action==='personalize'){
       if(typeof body.id!=='string'||!(/^[a-f0-9]{32}$/.test(body.id))||!validWelcome())return json({error:'Invalid welcome settings.'},400);
       return await personalize(req,body.id,body.displayName?.trim()||'',body.welcomeMessage?.trim()||'')?json({ok:true}):json({error:'Active code not found.'},404);
+    }
+    if(body.action==='extend'){
+      const {id,extraQuestions,extraDays}=body;
+      if(typeof id!=='string'||!(/^[a-f0-9]{32}$/.test(id))||!Number.isInteger(extraQuestions)||extraQuestions<0||extraQuestions>500||!Number.isInteger(extraDays)||extraDays<0||extraDays>90||(!extraQuestions&&!extraDays))return json({error:'Choose additional questions or days within the allowed limits.'},400);
+      const result=await extendAccess(req,id,extraQuestions,extraDays);
+      return result.ok?json(result):json({error:result.error},400);
     }
     if(body.action==='revoke'){
       if(typeof body.id!=='string'||!(/^[a-f0-9]{32}$/.test(body.id)))return json({error:'Invalid code identifier'},400);

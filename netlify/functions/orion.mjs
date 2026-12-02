@@ -1,7 +1,7 @@
 import { createHmac, createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import { knowledge } from '../orion/knowledge.mjs';
-import { sharedEnabled,configured,findCode,guest,reserve,token,GUEST_TTL,guestWelcome } from '../orion/access.mjs';
+import { sharedEnabled,configured,findCode,guest,reserve,token,GUEST_TTL,guestWelcome,recordUsage } from '../orion/access.mjs';
 // Netlify AI Gateway: no external API key. The modern Functions runtime injects
 // ANTHROPIC_API_KEY/ANTHROPIC_BASE_URL, which the SDK's default constructor reads.
 // If those provider variables are absent (e.g. a deploy created before AI Gateway
@@ -42,7 +42,7 @@ export default async function handler(req){
   if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Invalid request'},400);
   if(body.action==='lock')return json({ok:true},200,{'Set-Cookie':cookie('',0)});
   const shared=sharedEnabled()&&valid(req,pwd);
-  let id=null;
+  let id=null,access=null;
   try{
     if(body.action==='unlock'){
       if(typeof body.password!=='string'||body.password.length>256)return json({error:'Incorrect access password.'},401);
@@ -65,7 +65,10 @@ export default async function handler(req){
     if(body.action!=='ask')return json({error:'Invalid action'},400);
     if(!shared&&!id)return json({error:'Session expired. Unlock ORION again.'},401);
     if(typeof body.question!=='string'||!body.question.trim()||body.question.length>1200)return json({error:'Enter a question of up to 1200 characters.'},400);
-    if(!shared&&!await reserve(req,id))return json({error:'Access code question limit reached or access revoked.'},429);
+    if(!shared){
+      access=await reserve(req,id);
+      if(!access)return json({error:'Access code question limit reached or access revoked.'},429);
+    }
   }catch(e){console.warn('[ORION] access storage unavailable',{type:e?.name||'Error'});return json({error:'Access verification temporarily unavailable.'},503);}
   const history=Array.isArray(body.history)?body.history.slice(-6).filter(x=>x&&['assistant','user'].includes(x.role)&&typeof x.content==='string'&&x.content.trim()).map(x=>({role:x.role,content:x.content.slice(0,1600)})):[];
   while(history.length&&history[0].role!=='user')history.shift();
@@ -75,6 +78,11 @@ export default async function handler(req){
     if(last&&last.role===m.role)last.content+='\n\n'+m.content;else messages.push({...m});
   }
   const model=process.env.ORION_MODEL||DEFAULT_MODEL;
+  let providerUsage;
+  async function finish(answered){
+    try{const latest=await recordUsage(req,shared?null:id,answered,providerUsage);if(latest)access=latest;}
+    catch(e){console.warn('[ORION] usage counters unavailable',{type:e?.name||'Error'});}
+  }
   try{
     const result=await ai().messages.create({
       model,
@@ -82,18 +90,21 @@ export default async function handler(req){
       system:[{type:'text',text:instructions,cache_control:{type:'ephemeral'}}],
       messages
     },{timeout:25000,maxRetries:1});
+    providerUsage=result.usage;
     const answer=result.content?.filter(x=>x.type==='text').map(x=>x.text).join('\n');
-    if(typeof answer!=='string'||!answer.trim())return json({error:'No answer was returned. Please try again.'},502);
-    return json({answer:answer.trim().slice(0,5000)});
+    if(typeof answer!=='string'||!answer.trim()){await finish(false);return json({error:'No answer was returned. Please try again.',access},502);}
+    await finish(true);
+    return json({answer:answer.trim().slice(0,5000),access});
   }catch(e){
+    await finish(false);
     const status=e instanceof Anthropic.APIError?e.status:undefined;
     console.warn('[ORION] AI Gateway request failed',{model,status,type:e?.name||'Error',
       anthropicVarsPresent:!!process.env.ANTHROPIC_API_KEY&&!!process.env.ANTHROPIC_BASE_URL,
       gatewayVarsPresent:!!process.env.NETLIFY_AI_GATEWAY_KEY&&!!process.env.NETLIFY_AI_GATEWAY_URL});
-    if(status===429)return json({error:'AI service usage or rate limit reached. Try again later.'},503);
-    if(status===401||status===403)return json({error:'AI Gateway authorization failed (ORION-AI-AUTH).'},502);
-    if(status===404)return json({error:'AI model unavailable (ORION-AI-MODEL).'},502);
-    return json({error:'The AI service is temporarily unavailable.'},502);
+    if(status===429)return json({error:'AI service usage or rate limit reached. Try again later.',access},503);
+    if(status===401||status===403)return json({error:'AI Gateway authorization failed (ORION-AI-AUTH).',access},502);
+    if(status===404)return json({error:'AI model unavailable (ORION-AI-MODEL).',access},502);
+    return json({error:'The AI service is temporarily unavailable.',access},502);
   }
 }
 export const config={path:'/api/orion',method:'POST',rateLimit:{windowSize:60,windowLimit:10,aggregateBy:['ip','domain'],action:'rate_limit'}};

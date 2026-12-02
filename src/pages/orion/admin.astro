@@ -13,10 +13,16 @@ import Layout from '../../layouts/Layout.astro';
     <div id="admin-dashboard" hidden>
       <div class="admin-toolbar"><span id="admin-mode"></span><button id="admin-refresh" type="button">Refresh</button><button id="admin-lock" type="button">Sign out</button></div>
       <div class="admin-stats"><div><strong id="active-count">—</strong><span>Active codes</span></div><div><strong id="used-count">—</strong><span>Questions reserved</span></div><div><strong id="remaining-count">—</strong><span>Available questions</span></div></div>
+      <section class="admin-panel" aria-labelledby="ai-usage-title">
+        <h2 id="ai-usage-title">ORION AI usage monitor</h2><p id="ai-model"></p>
+        <div class="admin-stats ai-usage-grid"><div><strong id="ai-requests">—</strong><span>Completed AI attempts</span></div><div><strong id="ai-answered">—</strong><span>Answers generated</span></div><div><strong id="ai-failed">—</strong><span>Failed attempts</span></div><div><strong id="ai-input">—</strong><span>Input tokens (uncached)</span></div><div><strong id="ai-output">—</strong><span>Output tokens</span></div><div><strong id="ai-cache">—</strong><span>Cache read / write tokens</span></div></div>
+        <p id="ai-shared"></p><p id="ai-last"></p><p class="admin-footnote">Counts are recorded for completed provider calls since usage monitoring was added, including shared-password visitors. Earlier reserved-question totals are preserved. Metrics are best effort and may omit requests if storage or provider reporting fails. No chat messages are recorded. Netlify's usage dashboard remains the source for billing and credits.</p>
+        <button type="button" id="ai-usage-refresh">Refresh AI usage</button>
+      </section>
       <div class="admin-panel">
         <h2>Generate access code</h2><p>Use a company or recruiting label. Avoid sensitive personal information.</p>
         <form id="admin-create-form" class="admin-create"><div><label for="code-label">Label</label><input id="code-label" maxlength="100" required placeholder="Recruiting contact"/></div><div><label for="code-days">Valid for (days)</label><input id="code-days" type="number" min="1" max="90" value="30" required/></div><div><label for="code-limit">Question allowance</label><input id="code-limit" type="number" min="1" max="500" value="50" required/></div><div class="welcome-settings"><label for="code-display-name">Visitor display name (optional)</label><input id="code-display-name" maxlength="80" placeholder="e.g. Natalie"/><label for="code-template">Welcome template</label><select id="code-template"><option value="recruiter">Recruiter · professional</option><option value="referral">Referral · personal thank-you</option><option value="interview">Hiring manager · technical review</option><option value="networking">Networking · friendly</option><option value="general">General portfolio visitor</option><option value="default">ORION default · no custom message</option><option value="custom">Write my own message</option></select><label for="code-welcome-message">Welcome message (editable)</label><textarea id="code-welcome-message" maxlength="500" rows="4" placeholder="Choose a template or write your own message."></textarea><p>Templates automatically use the visitor display name. Edit the message to make it your own. Only the code holder sees these fields; the internal label stays private.</p></div><button type="submit">Generate code</button></form>
-        <div id="new-code-panel" class="admin-new-code" hidden><strong>Copy this code now. It cannot be recovered later.</strong><output id="new-code"></output><button id="copy-code" type="button">Copy access code</button><button id="clear-code" type="button">Hide code</button><p id="copy-feedback" role="status"></p></div>
+        <div id="new-code-panel" class="admin-new-code" hidden><strong>Copy this code now. It cannot be recovered later.</strong><output id="new-code"></output><p id="new-code-terms"></p><button id="copy-code" type="button">Copy access code</button><button id="copy-invite" type="button">Copy complete invitation</button><button id="clear-code" type="button">Hide code</button><p id="copy-feedback" role="status"></p></div>
       </div>
       <section class="admin-panel"><h2>Issued codes</h2><p>Revocation blocks new AI requests; a running request may finish. Failed AI requests count toward the allowance.</p><div id="admin-codes" class="admin-codes"></div></section>
       <p class="admin-footnote">Only code metadata and usage counters are stored. No visitor chat text or plaintext access codes are saved by this feature. AI provider processing policies apply. Shared password users are not included in code quotas.</p>
@@ -60,9 +66,9 @@ import Layout from '../../layouts/Layout.astro';
   const templateSelect=$<HTMLSelectElement>('code-template');
   const applyCreateTemplate=bindWelcomeTemplate(templateSelect,displayName,welcomeMessage);
   const codePanel=$('new-code-panel'),codeOutput=$('new-code'),list=$('admin-codes');
-  let busy=false;
-  function clearCode(){codeOutput.textContent='';codePanel.hidden=true;$('copy-feedback').textContent='';}
-  function access(ok:boolean){login.hidden=ok;dashboard.hidden=!ok;if(!ok){clearCode();list.replaceChildren();for(const id of ['active-count','used-count','remaining-count'])$(id).textContent='—';$('admin-mode').textContent='';}}
+  let busy=false,invitation='';
+  function clearCode(){invitation='';$('new-code-terms').textContent='';codeOutput.textContent='';codePanel.hidden=true;$('copy-feedback').textContent='';}
+  function access(ok:boolean){login.hidden=ok;dashboard.hidden=!ok;if(!ok){clearCode();list.replaceChildren();for(const id of ['active-count','used-count','remaining-count','ai-requests','ai-answered','ai-failed','ai-input','ai-output','ai-cache'])$(id).textContent='—';$('admin-mode').textContent='';for(const id of ['ai-model','ai-shared','ai-last'])$(id).textContent='';}}
   async function api(action:string,payload:Record<string,unknown>={}){
     const r=await fetch('/api/orion-admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
     const data=await r.json().catch(()=>({error:'Access Manager is unavailable.'}));
@@ -70,12 +76,28 @@ import Layout from '../../layouts/Layout.astro';
     if(!r.ok)throw Error(data.error||'Request failed.');
     return data;
   }
-  type Code={id:string,label:string,hint:string,createdAt:number,expiresAt:number,revokedAt:number|null,limit:number,used:number,lastUsedAt:number|null,displayName?:string,welcomeMessage?:string};
+  type Usage={requests:number,answered:number,failed:number,inputTokens:number,outputTokens:number,cacheReadTokens:number,cacheWriteTokens:number,lastUsedAt:number};
+  type Code={aiUsage?:Usage,id:string,label:string,hint:string,createdAt:number,expiresAt:number,revokedAt:number|null,limit:number,used:number,lastUsedAt:number|null,displayName?:string,welcomeMessage?:string};
   function el<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls=''){const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x;}
   const date=(value:number)=>new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
   function active(c:Code){return !c.revokedAt&&c.expiresAt>Date.now()&&c.used<c.limit;}
+  const usageKeys=['requests','answered','failed','inputTokens','outputTokens','cacheReadTokens','cacheWriteTokens'] as const;
+  const emptyUsage=():Usage=>({requests:0,answered:0,failed:0,inputTokens:0,outputTokens:0,cacheReadTokens:0,cacheWriteTokens:0,lastUsedAt:0});
+  const number=(value:number)=>value.toLocaleString();
+  function renderUsage(codes:Code[],shared?:Usage,model?:string){
+    const total=emptyUsage(),sharedStats=shared||emptyUsage();
+    for(const u of [...codes.map(c=>c.aiUsage||emptyUsage()),sharedStats]){
+      for(const k of usageKeys)total[k]+=u[k]||0;
+      total.lastUsedAt=Math.max(total.lastUsedAt,u.lastUsedAt||0);
+    }
+    $('ai-model').textContent='Configured model: '+(model||'Unknown');
+    for(const [id,value] of Object.entries({'ai-requests':total.requests,'ai-answered':total.answered,'ai-failed':total.failed,'ai-input':total.inputTokens,'ai-output':total.outputTokens}))$(id).textContent=number(value);
+    $('ai-cache').textContent=number(total.cacheReadTokens)+' / '+number(total.cacheWriteTokens);
+    $('ai-shared').textContent='Shared password: '+number(sharedStats.requests)+' completed attempts · '+number(sharedStats.answered)+' answers · '+number(sharedStats.failed)+' failures.';
+    $('ai-last').textContent='Last recorded AI activity: '+(total.lastUsedAt?date(total.lastUsedAt):'None yet');
+  }
   async function refresh(){
-    const data=await api('list');const codes:Code[]=data.codes;
+    const data=await api('list');const codes:Code[]=data.codes;renderUsage(codes,data.sharedUsage,data.model);
     $('active-count').textContent=String(codes.filter(active).length);
     $('used-count').textContent=String(codes.reduce((a,c)=>a+c.used,0));
     $('remaining-count').textContent=String(codes.filter(active).reduce((a,c)=>a+c.limit-c.used,0));
@@ -85,8 +107,19 @@ import Layout from '../../layouts/Layout.astro';
       const item=el('article','','admin-code-card'),top=el('div','','admin-code-top');
       top.append(el('strong',c.label),el('span',c.revokedAt?'Revoked':c.expiresAt<=Date.now()?'Expired':c.used>=c.limit?'Exhausted':'Active','code-status '+(active(c)?'active':'')));
       item.append(top,el('p',c.hint+' · Expires '+date(c.expiresAt)),el('p',c.used+' / '+c.limit+' questions · Last used '+(c.lastUsedAt?date(c.lastUsedAt):'Never')));
+      const u=c.aiUsage||emptyUsage();
+      item.append(el('p','AI usage: '+number(u.answered)+' answered · '+number(u.failed)+' failed · '+number(u.inputTokens)+' uncached input / '+number(u.outputTokens)+' output tokens · '+number(u.cacheReadTokens)+' cache read / '+number(u.cacheWriteTokens)+' cache write tokens'));
       const progress=el('progress');progress.max=c.limit;progress.value=c.used;progress.setAttribute('aria-label','Question allowance used');item.append(progress);
       if(!c.revokedAt){const b=el('button','Revoke access','revoke-button');b.type='button';b.addEventListener('click',()=>run(async()=>{if(!window.confirm('Revoke '+c.label+'?'))return;await api('revoke',{id:c.id});await refresh();}));item.append(b);}
+      if(!c.revokedAt){
+        const extend=el('details','','welcome-editor'),heading=el('summary','Increase allowance / extend access'),extensionForm=el('form');
+        const questionsLabel=el('label','Additional questions (up to '+(500-c.limit)+')'),questionsInput=el('input');questionsInput.id='extra-questions-'+c.id;questionsLabel.htmlFor=questionsInput.id;questionsInput.type='number';questionsInput.min='0';questionsInput.max=String(500-c.limit);questionsInput.step='1';questionsInput.value='0';questionsInput.required=true;
+        const daysLabel=el('label','Additional days'),daysInput=el('input');daysInput.id='extra-days-'+c.id;daysLabel.htmlFor=daysInput.id;daysInput.type='number';daysInput.min='0';daysInput.max='90';daysInput.step='1';daysInput.value='0';daysInput.required=true;
+        const extendButton=el('button','Apply extension');extendButton.type='submit';
+        extensionForm.append(questionsLabel,questionsInput,daysLabel,daysInput,el('p','Adds to existing limits without resetting usage or issuing a new code. Expired codes can be extended; revoked codes cannot. Total allowance is capped at 500 and expiry at 90 days from today.'),extendButton);
+        extensionForm.addEventListener('submit',e=>{e.preventDefault();void run(async()=>{const extraQuestions=questionsInput.valueAsNumber,extraDays=daysInput.valueAsNumber;if(!extraQuestions&&!extraDays)throw Error('Enter additional questions or days.');await api('extend',{id:c.id,extraQuestions,extraDays});await refresh();});});
+        extend.append(heading,extensionForm);item.append(extend);
+      }
       if(!c.revokedAt){
         const details=el('details','','welcome-editor'),summary=el('summary','Personalize welcome'),form=el('form');
         const nameLabel=el('label','Visitor display name'),nameInput=el('input');nameInput.id='name-'+c.id;nameLabel.htmlFor=nameInput.id;nameInput.maxLength=80;nameInput.value=c.displayName||'';
@@ -115,14 +148,22 @@ import Layout from '../../layouts/Layout.astro';
     if(check.authenticated!==true){embedNotice.hidden=false;throw Error(framed?'Your password was accepted, but the browser blocked the secure session cookie because this page is shown inside another site. Open the Access Manager in a new tab and sign in there.':'Your password was accepted, but the browser did not keep the secure session cookie. Allow cookies for this site (or leave private browsing), then sign in again.');}
     access(true);await refresh();
   }finally{password.value='';}});});
-  $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber,displayName:displayName.value,welcomeMessage:welcomeMessage.value});codeOutput.textContent=data.code;codePanel.hidden=false;label.value='';displayName.value='';templateSelect.value='recruiter';applyCreateTemplate();await refresh();});});
+  $('admin-create-form').addEventListener('submit',e=>{e.preventDefault();void run(async()=>{clearCode();const data=await api('create',{label:label.value,days:days.valueAsNumber,limit:limit.valueAsNumber,displayName:displayName.value,welcomeMessage:welcomeMessage.value});codeOutput.textContent=data.code;
+    const recipient=displayName.value.trim();
+    const expiry=new Date(data.expiresAt).toLocaleString('en-US',{timeZone:'America/Chicago',dateStyle:'full',timeStyle:'short'})+' Central Time';
+    $('new-code-terms').textContent='Expires '+expiry+' · '+data.limit+' questions allowed.';
+    invitation=(recipient?'Hi '+recipient+',':'Hello,')+'\n\nThank you for exploring my portfolio! You can use ORION, my AI portfolio guide, at '+location.origin+'/orion/\n\nAccess code: '+data.code+'\nExpires: '+expiry+'\nQuestion allowance: '+data.limit+' questions. Each submitted AI request counts, including failed requests.\n\nIf you need additional questions or more time, please reach out to me at cainmacias69@gmail.com. I can extend your existing access code.\n\nBest,\nCain Macias';
+    codePanel.hidden=false;label.value='';displayName.value='';templateSelect.value='recruiter';applyCreateTemplate();await refresh();});});
   $('copy-code').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeOutput.textContent||'');$('copy-feedback').textContent='Copied.';}catch{$('copy-feedback').textContent='Select the displayed code and copy it manually.';}});
+  $('copy-invite').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(invitation);$('copy-feedback').textContent='Complete invitation copied.';}catch{$('copy-feedback').textContent='Clipboard unavailable. Copy the code and terms manually.';}});
+  $('ai-usage-refresh').addEventListener('click',()=>void run(refresh));
   $('clear-code').addEventListener('click',clearCode);
   $('admin-refresh').addEventListener('click',()=>void run(refresh));
   $('admin-lock').addEventListener('click',()=>void run(async()=>{await api('lock');access(false);password.focus();}));
   void run(async()=>{const data=await api('status');access(data.authenticated===true);if(data.authenticated)await refresh();});
 </script>
 <style>
+.ai-usage-grid strong{font-size:clamp(17px,2.5vw,26px);overflow-wrap:anywhere}.ai-usage-grid{margin-bottom:14px}.admin-codes :global(.welcome-editor input[type=number]){max-width:240px}@media(max-width:560px){.ai-usage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .access-manager{max-width:960px;margin:32px auto 64px;color:#e6eddb}
 .access-manager header{margin-bottom:22px;text-shadow:0 2px 8px #091b12}
 .admin-kicker{font:12px 'DM Mono',monospace;color:#b9d398;letter-spacing:.05em}

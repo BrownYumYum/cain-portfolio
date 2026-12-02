@@ -44,7 +44,7 @@ export const current=c=>!!c&&!c.revokedAt&&c.expiresAt>Date.now();
 export async function findCode(req,code){
   if(!configured()||!/^ORN-[A-Za-z0-9_-]{32}$/.test(code))return null;
   const {data}=await readRegistry(req);
-  return data.codes.find(c=>usable(c)&&equal(c.hash,hash(code)))?.id||null;
+  return data.codes.find(c=>current(c)&&equal(c.hash,hash(code)))?.id||null;
 }
 export async function guest(req){
   const id=verify(req,'orion_session','guest',GUEST_TTL);
@@ -56,7 +56,7 @@ export async function reserve(req,id){
   return changeRegistry(req,data=>{
     const c=data.codes.find(c=>c.id===id);
     if(!usable(c))return {write:false,value:false};
-    c.used++;c.lastUsedAt=Date.now();return {write:true,value:true};
+    c.used++;c.lastUsedAt=Date.now();return {write:true,value:accessDetails(c)};
   });
 }
 export async function issue(req,label,days,limit,displayName='',welcomeMessage=''){
@@ -81,7 +81,7 @@ export async function guestWelcome(req,id){
   const c=data.codes.find(c=>c.id===id);
   if(!current(c))return null;
   // Internal labels stay private. Return only explicitly visitor-facing fields.
-  return {displayName:typeof c.displayName==='string'?c.displayName.slice(0,80):'',welcomeMessage:typeof c.welcomeMessage==='string'?c.welcomeMessage.slice(0,500):''};
+  return {displayName:typeof c.displayName==='string'?c.displayName.slice(0,80):'',welcomeMessage:typeof c.welcomeMessage==='string'?c.welcomeMessage.slice(0,500):'',access:accessDetails(c)};
 }
 export async function personalize(req,id,displayName,welcomeMessage){
   return changeRegistry(req,data=>{
@@ -89,5 +89,44 @@ export async function personalize(req,id,displayName,welcomeMessage){
     if(!c||c.revokedAt)return {write:false,value:false};
     c.displayName=displayName;c.welcomeMessage=welcomeMessage;
     return {write:true,value:true};
+  });
+}
+
+export function accessDetails(c){
+  return {expiresAt:c.expiresAt,limit:c.limit,used:c.used,remaining:Math.max(0,c.limit-c.used)};
+}
+const DAY=86400000;
+// Only add allowance or time; never reset consumed questions or reactivate a revoked code.
+export async function extendAccess(req,id,extraQuestions,extraDays){
+  return changeRegistry(req,data=>{
+    const c=data.codes.find(c=>c.id===id);
+    if(!c||c.revokedAt)return {write:false,value:{error:'Code not found or revoked.'}};
+    if(c.limit+extraQuestions>500)return {write:false,value:{error:'Maximum total allowance is 500 questions.'}};
+    const now=Date.now();
+    const expiry=extraDays?Math.max(c.expiresAt,now)+extraDays*DAY:c.expiresAt;
+    if(extraDays&&expiry>now+90*DAY)return {write:false,value:{error:'Expiry cannot be more than 90 days from today.'}};
+    c.limit+=extraQuestions;c.expiresAt=expiry;
+    return {write:true,value:{ok:true,...accessDetails(c)}};
+  });
+}
+const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+export function usageStats(raw){
+  return {requests:count(raw?.requests),answered:count(raw?.answered),failed:count(raw?.failed),inputTokens:count(raw?.inputTokens),outputTokens:count(raw?.outputTokens),cacheReadTokens:count(raw?.cacheReadTokens),cacheWriteTokens:count(raw?.cacheWriteTokens),lastUsedAt:count(raw?.lastUsedAt)};
+}
+// Best-effort aggregate telemetry, no message text, IP, or individual prompts.
+// Counters cover completed provider calls since this feature was deployed.
+export async function recordUsage(req,id,answered,usage){
+  return changeRegistry(req,data=>{
+    const c=id?data.codes.find(x=>x.id===id):null;
+    if(id&&!c)return {write:false,value:null};
+    const stats=usageStats(id?c.aiUsage:data.sharedUsage);
+    stats.requests++;stats[answered?'answered':'failed']++;
+    stats.inputTokens+=count(usage?.input_tokens);
+    stats.outputTokens+=count(usage?.output_tokens);
+    stats.cacheReadTokens+=count(usage?.cache_read_input_tokens);
+    stats.cacheWriteTokens+=count(usage?.cache_creation_input_tokens);
+    stats.lastUsedAt=Date.now();
+    if(id)c.aiUsage=stats;else data.sharedUsage=stats;
+    return {write:true,value:id&&current(c)?accessDetails(c):null};
   });
 }

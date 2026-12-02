@@ -21,6 +21,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
           <p class="orion-contact">Need access? <a href="mailto:cainmacias69@gmail.com?subject=ORION%20portfolio%20access">Request a password ↗</a></p>
         </div>
         <div id="orion-conversation" hidden>
+          <div id="orion-access-details" class="orion-access-details" hidden><strong id="orion-access-summary" aria-live="polite"></strong><p id="orion-access-expiry"></p><p>Need more questions or time? <a href="mailto:cainmacias69@gmail.com?subject=ORION%20access%20extension">Contact Cain to extend your existing code ↗</a></p><button type="button" id="orion-access-refresh">Refresh allowance</button><small>Each submitted AI request counts toward the allowance, including failed requests.</small></div>
           <div id="orion-messages" class="orion-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
           <form id="orion-question-form" class="orion-question"><label for="orion-question">Ask a question</label><div><textarea id="orion-question" rows="1" maxlength="1200" required enterkeyhint="send" placeholder="Ask ORION a question…"></textarea><button type="submit" aria-label="Send question">Send <span aria-hidden="true">➤</span></button></div><small class="orion-keyboard-hint">Enter to send · Shift + Enter for a new line</small></form>
         </div>
@@ -48,6 +49,19 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
   const suggestions = [...document.querySelectorAll<HTMLButtonElement>('[data-question]')];
   let history: {role:'user'|'assistant',content:string}[] = [];
   let active=false, busy=false;
+  type AccessDetails={expiresAt:number,limit:number,used:number,remaining:number};
+  let accessDetails:AccessDetails|null=null;
+  const accessPanel=document.querySelector<HTMLElement>('#orion-access-details')!;
+  const refreshAccessButton=document.querySelector<HTMLButtonElement>('#orion-access-refresh')!;
+  const sendButton=questionForm.querySelector<HTMLButtonElement>('button')!;
+  function renderAccess(details:AccessDetails|null){
+    accessDetails=details;accessPanel.hidden=!details;
+    if(details){document.querySelector<HTMLElement>('#orion-access-summary')!.textContent=details.remaining+' of '+details.limit+' questions remaining';document.querySelector<HTMLElement>('#orion-access-expiry')!.textContent='Code expires '+new Date(details.expiresAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZoneName:undefined})+' (your local time).';}
+    syncComposer();
+  }
+  function syncComposer(){const unavailable=!active||busy||!!(accessDetails&&(accessDetails.remaining<=0||accessDetails.expiresAt<=Date.now()));sendButton.disabled=unavailable;suggestions.forEach(b=>b.disabled=unavailable);refreshAccessButton.disabled=busy||!active;}
+  async function refreshAccess(){const result=await api('status');if(!result.authenticated){setAccess(false);return;}renderAccess(result.welcome?.access||null);}
+  refreshAccessButton.addEventListener('click',async()=>{if(busy||!active)return;busy=true;syncComposer();clearErrors();try{await refreshAccess();}catch(e){showError(e,'status');}finally{busy=false;syncComposer();}});
   class OrionRequestError extends Error {
     constructor(message:string, readonly status:number, readonly action:string){super(message);}
   }
@@ -58,6 +72,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
     }catch{throw new OrionRequestError('Cannot reach ORION. Check your connection and try again.',0,action);}
     const data=await response.json().catch(()=>({error:'ORION is currently unavailable.'}));
     if(response.status===401 && action==='ask') setAccess(false);
+    if(action==='ask'&&data.access)renderAccess(data.access);
     if(!response.ok) throw new OrionRequestError(typeof data.error==='string'?data.error:'Unable to connect. Try again later.',response.status,action);
     return data;
   }
@@ -88,7 +103,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
       message='Your session has expired. Enter your access password again.';
       state='expired';
     }else if(code===429&&/access code question limit/i.test(original)){
-      message='This access code has reached its question allowance or is no longer valid. Request a new code.';state='limited';
+      message='This access code has reached its question allowance or is no longer valid. Contact Cain to increase your allowance or extend your code.';state='limited';
     }else if(code===429||/rate limit|usage limit/i.test(original)){
       message='Too many requests or the AI usage limit was reached. Please try again later.';
       state='limited';
@@ -159,11 +174,11 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
   question.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(active&&!busy&&question.value.trim())questionForm.requestSubmit();}
   });
-  type Welcome={displayName?:string,welcomeMessage?:string};
+  type Welcome={displayName?:string,welcomeMessage?:string,access?:AccessDetails};
   function setAccess(allowed:boolean,welcome?:Welcome) {
     active=allowed;locked.hidden=allowed;conversation.hidden=!allowed;lock.hidden=!allowed;
     status.textContent=allowed?'Access granted':'Private access';
-    suggestions.forEach(b=>b.disabled=!allowed);
+    renderAccess(allowed?welcome?.access||null:null);
     if(!allowed){delete document.documentElement.dataset.orionVisitor;history=[];messages.replaceChildren();question.value='';resizeComposer();guideState('idle');}
     else{
       const name=typeof welcome?.displayName==='string'?welcome.displayName.trim().slice(0,80):'';
@@ -178,13 +193,14 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
   unlockForm.addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;busy=true;clearErrors();guideState('thinking');const button=unlockForm.querySelector<HTMLButtonElement>('button')!;button.disabled=true;button.textContent='Checking…';
     try{await api('unlock',{password:password.value});const session=await api('status');if(!session.authenticated)throw new OrionRequestError('Session cookie unavailable. Open ORION in its own browser tab and try again.',0,'unlock');setAccess(true,session.welcome);guideState('unlocked');question.focus();}catch(e){showError(e,'unlock');password.focus({preventScroll:true});}
-    finally{password.value='';button.disabled=false;button.textContent='Unlock ORION ✦';busy=false;}
+    finally{password.value='';button.disabled=false;button.textContent='Unlock ORION ✦';busy=false;syncComposer();}
   });
   questionForm.addEventListener('submit',async e=>{
     e.preventDefault();const text=question.value.trim();if(!active||busy||!text)return;
+    if(accessDetails&&(accessDetails.remaining<=0||accessDetails.expiresAt<=Date.now())){showError(new OrionRequestError('Access code question limit reached',429,'ask'),'ask');return;}
     busy=true;clearErrors();question.value='';resizeComposer();add('user',text);
     const button=questionForm.querySelector<HTMLButtonElement>('button')!;
-    button.disabled=true;lock.disabled=true;suggestions.forEach(b=>b.disabled=true);status.textContent='Thinking…';
+    syncComposer();lock.disabled=true;status.textContent='Thinking…';
     guideState('thinking');
     const thinking=showThinking();
     let failed=false;
@@ -197,10 +213,11 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
     }catch(e){
       thinking.remove();
       failed=true;showError(e,'ask');
+      if(active&&e instanceof OrionRequestError&&e.status===429&&/access code question limit/i.test(e.message)){try{await refreshAccess();}catch{/* preserve original feedback */}}
       if(active&&!question.value){question.value=text;resizeComposer();}
     }
     finally{
-      thinking.remove();busy=false;button.disabled=false;lock.disabled=false;suggestions.forEach(b=>b.disabled=!active);
+      thinking.remove();busy=false;lock.disabled=false;syncComposer();
       if(!failed){status.textContent=active?'Access granted':'Private access';guideState('idle');}
       if(active&&window.matchMedia('(pointer:fine)').matches)question.focus({preventScroll:true});
     }
@@ -210,6 +227,7 @@ const prompts = ["How does the 11-agent workforce work?", "Tell me about JEANSRS
   api('status').then(r=>{if(!busy){setAccess(r.authenticated===true,r.welcome);if(r.authenticated)guideState('unlocked');}}).catch(e=>{if(!busy)showError(e,'status');});
 </script>
 <style>
+.orion-access-details{padding:12px 16px;border-bottom:1px solid #6c8a58;background:#193b2a;color:#e4efce;font-size:13px;line-height:1.55}.orion-access-details strong{font-size:15px;color:#e3edbb}.orion-access-details p{margin:4px 0;overflow-wrap:anywhere}.orion-access-details a{color:#d4e8ab;text-decoration:underline}.orion-access-details button{font-size:12px;padding:5px 9px;margin:5px 0;background:#bad393;color:#152d1e;border-radius:3px}.orion-access-details small{display:block;color:#c6d8bb;font-size:11px}.orion-access-details button:disabled{opacity:.55}
 .orion-page{max-width:1050px;margin:35px auto 65px;color:var(--text)}
 .orion-intro{display:flex;align-items:center;gap:21px;margin:0 0 28px;padding:22px;background:rgba(12,40,26,.94);border:1px solid #678955;color:#e9f1d6}
 .orion-mascot{width:94px;height:94px;flex:none}.orion-eyes{animation:orion-blink 6s steps(1,end) infinite}
