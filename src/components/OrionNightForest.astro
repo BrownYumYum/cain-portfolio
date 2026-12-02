@@ -1,0 +1,44 @@
+---
+const stars = Array.from({length:28},(_,i)=>({x:110+(i*157)%1390,y:16+(i*43)%200,s:i%5===0?3:2}));
+const far = Array.from({length:24},(_,i)=>({x:i*75-50,y:130+(i*37)%125,w:95+(i*19)%55,h:270+(i*31)%95}));
+const near = Array.from({length:11},(_,i)=>({x:i*150-55,y:205+(i*29)%70,w:140+(i*11)%55,h:370+(i*29)%100}));
+const grass = Array.from({length:95},(_,i)=>({x:(i*83)%1600,y:590+(i*43)%230,w:3+(i%4)*2,h:3+(i%3)*2}));
+---
+<div class="orion-night-world" aria-hidden="true">
+  <svg class="orion-night-landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" focusable="false">
+    <defs>
+      <linearGradient id="night-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#07141c"/><stop offset=".6" stop-color="#153c32"/><stop offset="1" stop-color="#122c22"/></linearGradient>
+      <radialGradient id="night-camp-glow"><stop stop-color="#a67736" stop-opacity=".43"/><stop offset="1" stop-color="#a67736" stop-opacity="0"/></radialGradient>
+      <symbol id="night-pine" viewBox="0 0 90 240"><path d="M41 0h8v19h8v18h9v22h10v24h-9v13h13v21h-12v12h15v26H68v14h17v20H54v51H37v-51H5v-20h17v-14H7v-26h15v-12H10V96h13V83h-9V59h10V37h9V19h8z" fill="currentColor"/><path d="M44 33h5v148h-5z" fill="#587657" opacity=".13"/></symbol>
+      <linearGradient id="night-ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#253f2a"/><stop offset="1" stop-color="#101e19"/></linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#night-sky)"/>
+    <g fill="#c7d6c2" opacity=".7">{stars.map(s=><rect x={s.x} y={s.y} width={s.s} height={s.s}/>)}</g>
+    <path d="M1258 56h35v10h18v16h9v43h-12v18h-19v9h-37v-9h-17v-19h-10V86h9V67h24z" fill="#d9dfbd"/>
+    <path d="M1265 64h28v10h17v21h-13v16h-31V98h-16V76h15z" fill="#eef0cc"/>
+    <path d="M0 246h92v-32h51v-32h47v-28h44v36h62v34h75v45h72v-35h77v-43h65v-31h60v43h48v33h69v35h93v-35h57v-37h57v-36h53v29h66v40h60v38h76v-39h49v-49h62v-37h50v30h77v44h82v40h80v314H0z" fill="#203c38"/>
+    <g color="#21463a" opacity=".8">{far.map(t=><use href="#night-pine" x={t.x} y={t.y} width={t.w} height={t.h}/>)}</g>
+    <g color="#102e29">{near.map(t=><use href="#night-pine" x={t.x} y={t.y} width={t.w} height={t.h}/>)}</g>
+    <path d="M0 545h150v-22h170v30h152v-19h189v21h201v-25h184v24h171v-21h156v27h227v340H0z" fill="url(#night-ground)"/>
+    <path d="M0 673h182v-18h150v17h172v-19h160v25h182v-10h176v-16h202v19h194v-14h182v243H0z" fill="#203626"/>
+    <ellipse cx="340" cy="690" rx="330" ry="200" fill="url(#night-camp-glow)" shape-rendering="auto"/>
+    <g fill="#60764a" opacity=".5">{grass.map(g=><rect x={g.x} y={g.y} width={g.w} height={g.h}/>)}</g>
+    <!-- Foreground trees frame the clearing rather than filling it with large blossoms. -->
+    <path d="M0 0h114v92h-13v164h14v166H97v228h29v31H0zM0 56h137v23h108v25h59v18h-79V99H111V83H0z" fill="#26342b"/>
+    <path d="M22 0h35v214H40v181h15v228H25zM72 61h82v14H72z" fill="#4a4433"/>
+    <path d="M1600 0h-89v157h-19v211h13v197h-18v87h-36v31h149zM1600 62h-145v22h-99v22h-76v19h91v-21h92V87h137z" fill="#1d332a"/>
+    <path d="M1551 0h23v218h-10v191h10v233h-25z" fill="#394332"/>
+    <g fill="#3c5140"><path d="M0 5h217v21h64v25h-23v21H126V55H0zM1600 0h-178v22h-92v28h24v21h117V53h129z"/></g>
+    <g fill="#6a5353" opacity=".8"><path d="M113 25h22V14h36v14h19v19h-20v13h-32V48h-25zM1430 24h30V12h30v14h16v20h-20v14h-33V47h-23z"/></g>
+    <path d="M188 102h3v60h-3zM172 159h34v7h-34zM177 166h24v32h-24zM172 198h34v7h-34z" fill="#9c7847"/><rect x="181" y="170" width="16" height="24" fill="#ebbc73"/><rect x="185" y="172" width="8" height="19" fill="#ffe8ad"/>
+    <ellipse cx="189" cy="182" rx="65" ry="72" fill="url(#night-camp-glow)" shape-rendering="auto"/>
+    <g fill="#c5b87c" opacity=".65"><rect x="122" y="570" width="3" height="3"/><rect x="278" y="487" width="3" height="3"/><rect x="1388" y="544" width="3" height="3"/><rect x="1487" y="414" width="3" height="3"/></g>
+  </svg>
+  <div class="orion-night-shade"></div>
+</div>
+<style>
+.orion-night-world{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0c201b}
+.orion-night-landscape{width:100%;height:100%;display:block;image-rendering:pixelated}
+.orion-night-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(5,19,16,.55),rgba(5,19,16,.08) 80%),linear-gradient(180deg,rgba(4,16,15,.02),rgba(4,16,15,.3))}
+@media(max-width:768px){.orion-night-world{position:absolute;background:linear-gradient(#0a1b1c,#193529 550px,#10291e 1050px)}.orion-night-landscape{height:540px;opacity:.58}.orion-night-shade{background:linear-gradient(180deg,transparent 0,transparent 330px,#10291e 650px)}}
+</style>

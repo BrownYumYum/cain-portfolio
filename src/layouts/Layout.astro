@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PixelForest from '../components/PixelForest.astro';
+import OrionNightForest from '../components/OrionNightForest.astro';
 
 interface Props {
   title?: string;
@@ -39,7 +40,7 @@ const forestTrail = pathname.startsWith('/orion') ? 'orion' : pathname.startsWit
     </script>
   </head>
   <body class="min-h-screen antialiased" data-forest-trail={forestTrail}>
-    <PixelForest />
+    {forestTrail === 'orion' ? <OrionNightForest /> : <PixelForest />}
     <SiteHeader />
     <main class="site-shell ref-main" id="main-content">
       <slot />

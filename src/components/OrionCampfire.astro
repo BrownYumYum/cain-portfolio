@@ -91,4 +91,10 @@
 @media(max-width:1040px){.orion-campsite{display:flex;align-items:center;justify-content:center;background:linear-gradient(100deg,#0b241a,#18372a);gap:12px}.orion-camp-art{width:min(48%,240px);max-height:220px}.orion-camp-caption{border-top:0;background:transparent;flex:1;padding:12px;text-align:left;align-items:flex-start}}
 @media(max-width:768px){.orion-campsite{box-shadow:none}.orion-camp-art{width:46%;max-height:200px}.orion-camp-caption strong{font-family:system-ui,sans-serif}.orion-camp-caption small{font-size:12px}.orion-campsite *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.orion-campsite *{animation:none!important}}
+/* On wide screens, let the guide's campsite blend into the route's forest clearing. */
+@media(min-width:1041px){
+  .orion-campsite{background:transparent;border:0;box-shadow:none;border-radius:0}
+  .orion-camp-art{mask-image:radial-gradient(ellipse 77% 78% at 52% 54%,#000 51%,rgba(0,0,0,.85) 69%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 77% 78% at 52% 54%,#000 51%,rgba(0,0,0,.85) 69%,transparent 100%)}
+  .orion-camp-caption{background:transparent;border:0;padding:5px 10px 10px;text-shadow:0 2px 8px #071b14}
+}
 </style>
