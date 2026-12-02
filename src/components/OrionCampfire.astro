@@ -28,6 +28,7 @@
     <g fill="#ffe3a0" class="orion-halo-stars"><path d="M162 94h4v11h-4zM159 98h10v3h-10zM123 124h5v3h-5zM200 124h5v3h-5z"/><rect x="183" y="107" width="3" height="3"/><rect x="143" y="107" width="3" height="3"/></g>
     <!-- Cream and sage guide robot, dark glass face, tiny antenna and gold chest core. -->
     <g class="orion-camp-bot">
+      <g class="orion-thought-pixels" fill="#e9cf80"><rect x="147" y="110" width="3" height="3"/><rect x="162" y="102" width="4" height="4"/><rect x="180" y="110" width="3" height="3"/></g>
       <ellipse cx="164" cy="211" rx="28" ry="5" fill="#382b21" opacity=".75"/>
       <path d="M142 176h8v-7h28v7h9v22h-5v8h-17v-6h-5v6h-16v-8h-7v-17h5z" fill="#1c2925"/>
       <path d="M146 177h36v21h-9v7h-9v-7h-6v7h-11v-7h-5v-14h4z" fill="#b2b8a0"/>
@@ -66,7 +67,8 @@
 </figure>
 <script>
   const bubble = document.querySelector<HTMLElement>('[data-orion-speech]');
-  if (bubble && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const camp = document.querySelector<HTMLElement>('.orion-campsite');
+  if (bubble && camp) {
     const lines = [
       "Welcome, traveler! ✦",
       "Make yourself at home by the fire.",
@@ -82,28 +84,39 @@
       "Ask me about the journey into engineering.",
       "Good engineering starts with understanding the problem."
     ];
-    let previous = 0;
-    let timer: number | undefined;
-    function cycle() {
-      if (!bubble || document.hidden) return;
+
+    let previous=0;
+    let timer:number|undefined;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let state=document.documentElement.dataset.orionState||'idle';
+    const clear=()=>{if(timer!==undefined){window.clearTimeout(timer);timer=undefined;}};
+    function show(text:string){if(!bubble)return;bubble.textContent=text;bubble.classList.add('is-speaking');}
+    function cycle(){
+      if(!bubble||document.hidden||state!=='idle'||reduced.matches)return;
       bubble.classList.remove('is-speaking');
-      timer = window.setTimeout(() => {
-        if (!bubble || document.hidden) return;
-        const choices = lines.map((_,i)=>i).filter(i=>i!==previous);
-        previous = choices[Math.floor(Math.random()*choices.length)];
-        bubble.textContent = lines[previous];
-        bubble.classList.add('is-speaking');
-        timer = window.setTimeout(cycle, 6500 + Math.random()*3000);
-      }, 3200 + Math.random()*2200);
+      timer=window.setTimeout(()=>{
+        if(document.hidden||state!=='idle')return;
+        const choices=lines.map((_,i)=>i).filter(i=>i!==previous);
+        previous=choices[Math.floor(Math.random()*choices.length)];
+        show(lines[previous]);timer=window.setTimeout(cycle,6500+Math.random()*3000);
+      },3200+Math.random()*2200);
     }
-    function resume() {
-      if(timer !== undefined) window.clearTimeout(timer);
-      if(!document.hidden && bubble){bubble.classList.add('is-speaking');timer=window.setTimeout(cycle,6500);}
+    function update(){
+      clear();
+      if(camp)camp.dataset.state=state;
+      if(state==='thinking'){show('Thinking… ✦');return;}
+      if(state==='speaking'){show('I found something for you!');return;}
+      show(lines[previous]);
+      if(!document.hidden&&!reduced.matches)timer=window.setTimeout(cycle,6500);
     }
-    resume();
-    document.addEventListener('visibilitychange', resume);
-    window.addEventListener('pagehide',()=>{if(timer!==undefined)window.clearTimeout(timer);},{once:true});
-    window.addEventListener('pageshow',resume);
+    document.addEventListener('orion:state',e=>{
+      const next=(e as CustomEvent<string>).detail;
+      if(['idle','thinking','speaking'].includes(next)){state=next;update();}
+    });
+    document.addEventListener('visibilitychange',update);
+    window.addEventListener('pagehide',clear);
+    window.addEventListener('pageshow',update);
+    update();
   }
 </script>
 <style>
@@ -159,4 +172,17 @@
 }
 @media(max-width:768px){.orion-camp-art{max-height:185px}.orion-speech-slot{min-height:68px}.orion-speech.is-speaking{animation:none}}
 @media(prefers-reduced-motion:reduce){.orion-speech:not(.is-speaking){opacity:1}.orion-speech{animation:none!important}}
+/* Actual request lifecycle drives guide animations. */
+.orion-thought-pixels{opacity:0}
+.orion-campsite[data-state="thinking"] .orion-camp-bot{animation:orion-thinking-rock 1.5s steps(3,end) infinite;transform-box:fill-box;transform-origin:center bottom}
+.orion-campsite[data-state="thinking"] .orion-camp-eyes{animation:orion-thinking-eyes .8s steps(2,end) infinite;transform-box:fill-box;transform-origin:center}
+.orion-campsite[data-state="thinking"] .orion-halo,.orion-campsite[data-state="thinking"] .orion-halo-stars{animation:camp-halo .85s ease-in-out infinite}
+.orion-campsite[data-state="thinking"] .orion-thought-pixels{opacity:1;animation:orion-thought-pulse 1.2s steps(3,end) infinite}
+.orion-campsite[data-state="thinking"] .orion-speech{background:#d5e5b2;border-color:#dbca84}
+.orion-campsite[data-state="thinking"] .orion-speech::after{background:#d5e5b2;border-color:#dbca84}
+.orion-campsite[data-state="speaking"] .orion-camp-bot{animation:camp-bob .85s steps(3,end) infinite}
+@keyframes orion-thinking-rock{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-4deg)}}
+@keyframes orion-thinking-eyes{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@keyframes orion-thought-pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@media(max-width:768px),(prefers-reduced-motion:reduce){.orion-campsite[data-state] *{animation:none!important}}
 </style>
