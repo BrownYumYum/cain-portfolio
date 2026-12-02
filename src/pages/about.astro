@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { membership, credentials } from '../data/learningHub';
 ---
 
 <Layout title="About & Education — Cain Macias" description="Explore Cain Macias’s background, degrees in computer science, business analytics and healthcare administration, and professional certifications."><header class="ref-page-intro ref-reveal">
@@ -8,6 +9,7 @@ import Layout from '../layouts/Layout.astro';
       I work across software engineering, business systems, and business analysis in Corpus Christi, Texas. My work centers on bridging complex legacy enterprise architectures with modern automation, data pipelines, and intelligent agents.
     </p>
     <a class="about-linkedin" href="https://www.linkedin.com/in/cain-macias-a69801306/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
+    <div class="about-membership"><strong>{membership.program} · {membership.status}</strong><p>Since {membership.since}. {membership.clarification}</p><a href="/learning-hub">Explore my Microsoft Learning Hub ↗</a></div>
   </header>
 
   <div class="ref-about-content">
@@ -124,15 +126,11 @@ import Layout from '../layouts/Layout.astro';
       </div>
       <p class="credentials-intro">Hands-on AI engineering credentials alongside professional certificates in business analysis and project management.</p>
       <ul class="certification-list">
-        <li class="certification-featured">
+        {credentials.map(credential => <li class="certification-featured">
           <span class="certification-icon" aria-hidden="true">M</span>
-          <div>
-            <strong>Microsoft Applied Skills: Integrate model context protocol tools with agents in Microsoft Foundry</strong>
-            <span>Microsoft · Earned November 20, 2026 · Applied Skills credential demonstrating model deployment, agent configuration, MCP tool integration, and usage monitoring.</span>
-            <a class="credential-details-link" href="https://learn.microsoft.com/en-us/credentials/applied-skills/integrate-model-context-protocol-tools-with-agents-in-microsoft-foundry/" target="_blank" rel="noopener noreferrer">About this Microsoft credential ↗</a>
-          </div>
+          <div><strong>Microsoft Applied Skills: {credential.title}</strong><span>Microsoft · Earned {credential.displayDate} · {credential.skills}</span><a class="credential-details-link" href={credential.url} target="_blank" rel="noopener noreferrer">About this Microsoft credential ↗</a></div>
           <span class="certification-date">NOV 2026</span>
-        </li>
+        </li>)}
         <li class="certification-featured">
           <span class="certification-icon" aria-hidden="true">AMD</span>
           <div>
@@ -163,6 +161,7 @@ import Layout from '../layouts/Layout.astro';
 
 
 <style>
+.about-membership{background:#142f23;border:1px solid #769557;border-radius:4px;padding:15px 18px;margin-top:20px;color:#e5efd2}.about-membership strong{font-size:16px}.about-membership p{font-size:14px;line-height:1.65;margin:8px 0}.about-membership a{color:#d4e8ab;font-size:14px;text-decoration:underline;text-underline-offset:3px}
   .journey-gallery { margin: 42px 0 56px; }
   .journey-gallery h2 { color: var(--text); font-size: clamp(23px, 3vw, 30px); font-weight: 650; letter-spacing: -.045em; margin: 17px 0 8px; }
   .journey-gallery-intro { color: var(--muted); max-width: 640px; margin: 0 0 23px; }

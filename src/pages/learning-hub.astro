@@ -1,0 +1,89 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { membership, credentials, resources, tutorials } from '../data/learningHub';
+---
+<Layout title="Microsoft Learning Hub — Cain Macias" description="Microsoft learning resources, Applied Skills credentials and my Registered Member journey.">
+  <div class="learning-hub">
+    <header class="hub-intro">
+      <p class="hub-kicker">✦ FIELD NOTES / LEARNING TRAIL</p>
+      <h1>Microsoft Learning Hub</h1>
+      <p>Explore practical learning resources, follow my Microsoft credential journey, and find your next step in cloud engineering and AI.</p>
+    </header>
+    <section class="hub-membership" aria-labelledby="membership-title">
+      <div class="hub-mark" aria-hidden="true">✦</div>
+      <div>
+        <p class="hub-kicker">PROGRAM MEMBERSHIP · <time datetime={membership.sinceISO}>{membership.since}</time></p>
+        <h2 id="membership-title">{membership.program}</h2>
+        <strong class="hub-status">{membership.status}</strong>
+        <p>{membership.clarification}</p>
+      </div>
+    </section>
+    <section class="hub-section" aria-labelledby="hub-credentials">
+      <div class="ref-section-label"><span class="ref-label-line"></span> ACHIEVEMENTS</div>
+      <h2 id="hub-credentials">Microsoft Applied Skills</h2>
+      <p>Earned credentials that reflect hands-on technical learning.</p>
+      <div class="hub-grid hub-credentials-grid">
+        {credentials.map(credential => (
+          <article class="hub-card">
+            <span class="hub-mark hub-card-mark" aria-hidden="true">{credential.mark}</span>
+            <p class="hub-kicker">APPLIED SKILLS · <time datetime={credential.date}>{credential.displayDate}</time></p>
+            <h3>{credential.title}</h3>
+            <p>{credential.skills}</p>
+            <a href={credential.url} target="_blank" rel="noopener noreferrer">View credential details <span aria-hidden="true">↗</span><span class="sr-only">: {credential.title} (opens in a new tab)</span></a>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="hub-section" aria-labelledby="hub-resources">
+      <div class="ref-section-label"><span class="ref-label-line"></span> EXPLORE THE TRAIL</div>
+      <h2 id="hub-resources">Learning resources</h2>
+      <p>Direct links to Microsoft learning platforms and community resources.</p>
+      <div class="hub-grid hub-resource-grid">
+        {resources.map(resource => (
+          <article class="hub-card">
+            <span class="hub-mark hub-card-mark" aria-hidden="true">{resource.mark}</span>
+            <p class="hub-kicker">{resource.category}</p>
+            <h3>{resource.title}</h3>
+            <p>{resource.description}</p>
+            <a href={resource.url} target="_blank" rel="noopener noreferrer">Explore {resource.title} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </article>
+        ))}
+      </div>
+      <p class="hub-note">The resource links include my Microsoft Student Ambassadors referral tracking tag. They lead directly to Microsoft websites.</p>
+    </section>
+    <section class="hub-section" aria-labelledby="hub-tutorials">
+      <div class="ref-section-label"><span class="ref-label-line"></span> FUTURE FIELD NOTES</div>
+      <h2 id="hub-tutorials">Tutorials &amp; guides</h2>
+      {tutorials.length ? <div class="hub-grid hub-credentials-grid">{tutorials.map(tutorial=><article class="hub-card"><h3>{tutorial.title}</h3><p>{tutorial.description}</p><a href={tutorial.url}>Read {tutorial.title} ↗</a></article>)}</div> : <div class="hub-card hub-empty"><p>Original tutorials and learning guides will appear here as they're published.</p></div>}
+    </section>
+    <p class="hub-note">This is a personal portfolio page, not an official Microsoft site. Microsoft product and program names belong to their respective owners.</p>
+  </div>
+</Layout>
+<style>
+.learning-hub{max-width:1080px;margin:26px auto 64px;color:#e6efdb;min-width:0}
+.hub-intro{padding:24px 0;text-shadow:0 2px 9px #071b13}
+.hub-intro h1{font:700 clamp(27px,4vw,46px)/1.35 'Silkscreen',system-ui,sans-serif;color:#ecf0cc;margin:8px 0 14px;overflow-wrap:anywhere}
+.hub-intro>p:last-child{font-size:16px;line-height:1.75;max-width:720px;color:#dbe8d0}
+.hub-kicker{font:600 11px/1.6 'DM Mono',monospace;letter-spacing:.045em;color:#b9d598;margin:0 0 6px}
+.hub-membership{display:flex;gap:18px;align-items:flex-start;background:#142f23;border:1px solid #8daa66;box-shadow:3px 3px 0 #0d2119;border-radius:4px;padding:22px;overflow-wrap:anywhere}
+.hub-mark{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;border:1px solid #8ea86b;background:#254a34;color:#e4edbd;font:700 22px 'DM Mono',monospace;box-shadow:3px 3px 0 #0e2117}
+.hub-membership h2,.hub-section h2{font-size:clamp(22px,3vw,30px);line-height:1.35;font-weight:650;color:#eff2da;margin:5px 0 10px}
+.hub-status{display:inline-block;color:#e3edbd;border:1px solid #76955b;background:#24452f;padding:5px 10px;font-size:13px}
+.hub-membership p:last-child,.hub-section>p,.hub-card>p:not(.hub-kicker){font-size:15px;line-height:1.7;color:#cfdfc8}
+.hub-membership p:last-child{margin:12px 0 0}
+.hub-section{margin-top:34px}
+.hub-grid{display:grid;gap:14px;margin-top:17px}
+.hub-credentials-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hub-resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hub-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:#112d21;border:1px solid #607f4e;border-radius:4px;padding:20px;min-width:0;overflow-wrap:anywhere}
+.hub-card-mark{width:50px;height:44px;flex:0 0 44px;font-size:15px}
+.hub-card h3{font-size:18px;line-height:1.5;font-weight:650;margin:0;color:#f0f2da}
+.hub-card p{margin:0}
+.hub-card a{display:inline-block;margin-top:auto;padding:7px 0;color:#d4e8ab;font-weight:650;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.hub-card a:focus-visible{outline:2px solid #f0ce86;outline-offset:4px}
+.hub-note{font-size:12px!important;line-height:1.7;color:#d0ddc5!important;background:#10271d;border:1px solid #456745;border-radius:3px;padding:12px 14px;margin-top:18px}
+.hub-empty{padding:18px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:840px){.hub-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.learning-hub{margin:12px auto 40px}.hub-intro{padding:16px 0}.hub-intro h1{font-family:system-ui,sans-serif}.hub-membership{padding:15px;gap:12px}.hub-mark{width:42px;height:42px;flex-basis:42px}.hub-grid{grid-template-columns:minmax(0,1fr)}.hub-card{padding:16px}}
+</style>

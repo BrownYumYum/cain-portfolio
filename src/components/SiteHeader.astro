@@ -4,13 +4,14 @@ const links = [
   { href: '/', label: 'home', hint: 'trailhead', number: '01', active: pathname === '/' },
   { href: '/projects', label: 'work', hint: 'the builds', number: '02', active: pathname.startsWith('/projects') },
   { href: '/about', label: 'about', hint: 'my story', number: '03', active: pathname.startsWith('/about') },
-  { href: '/gear', label: 'gear', hint: 'workbench', number: '04', active: pathname.startsWith('/gear') },
-  { href: '/orion', label: 'Ask ORION', hint: 'ai guide', number: '05', active: pathname.startsWith('/orion') },
+  { href: '/learning-hub', label: 'Learning Hub', hint: 'learning trail', number: '04', active: pathname.startsWith('/learning-hub') },
+  { href: '/gear', label: 'gear', hint: 'workbench', number: '05', active: pathname.startsWith('/gear') },
+  { href: '/orion', label: 'Ask ORION', hint: 'ai guide', number: '06', active: pathname.startsWith('/orion') },
 ];
 ---
 <header class="ref-site-header">
   <nav class="ref-nav" aria-label="Main navigation">
-    <a href="/" class="ref-brand" aria-label="Cain Macias — home">
+    <a href="/" class="ref-brand" aria-label="Cain Macias engineering / field notes — home">
       <span class="ref-brand-mark" aria-hidden="true">cm<span>.</span></span>
       <span class="ref-brand-lockup">
         <span class="ref-brand-name">Cain Macias</span>
@@ -27,13 +28,15 @@ const links = [
       ))}
     </div>
     <div class="ref-nav-actions">
-      <a class="ref-nav-linkedin" href="https://www.linkedin.com/in/cain-macias-a69801306/" target="_blank" rel="noopener noreferrer" aria-label="Cain Macias on LinkedIn" title="LinkedIn">in<span aria-hidden="true">↗</span></a>
+      <a class="ref-nav-linkedin" href="https://www.linkedin.com/in/cain-macias-a69801306/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">in<span aria-hidden="true">↗</span></a>
     </div>
   </nav>
 </header>
 
 <style>
-.ref-nav-links::before{left:10%;right:10%}
+.ref-nav-links::before{left:8.333%;right:8.333%}
+.ref-nav-link[href="/learning-hub"] .trail-label{color:var(--mint)}
+@media(min-width:769px) and (max-width:1050px){.ref-nav{flex-wrap:wrap;gap:10px}.ref-nav-links{order:3;flex:0 0 100%;justify-content:space-between}.ref-nav-link{flex:1;min-width:0}.ref-nav-actions{margin-left:auto}}
 .ref-nav-link[href="/orion"] .trail-label{color:var(--mint)}
-@media(max-width:768px){.ref-nav-link .trail-label{font-size:11px;white-space:nowrap}.ref-nav-link .trail-index{display:none}.ref-nav-link .trail-hint{font-size:9px}}
+@media(max-width:768px){.ref-nav-links{gap:0;align-items:stretch}.ref-nav-link{min-width:0;flex:1 1 0;padding:0 2px;justify-content:flex-start}.ref-nav-link .trail-label{font-size:10px;white-space:normal;display:block;text-align:center;line-height:1.2;min-width:0;overflow-wrap:normal}.ref-nav-link .trail-index,.ref-nav-link .trail-hint{display:none}.ref-nav-links::before{left:8.333%;right:8.333%}}
 </style>

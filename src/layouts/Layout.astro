@@ -14,7 +14,7 @@ const {
   description = 'Cain Anthony Macias is an operations-minded systems builder focused on enterprise integrations, automation, and practical software.',
 } = Astro.props;
 const pathname = Astro.url.pathname;
-const forestTrail = pathname.startsWith('/orion') ? 'orion' : pathname.startsWith('/projects') ? 'work' : pathname.startsWith('/about') ? 'about' : pathname.startsWith('/gear') ? 'gear' : 'home';
+const forestTrail = pathname.startsWith('/orion') ? 'orion' : pathname.startsWith('/projects') ? 'work' : pathname.startsWith('/about') ? 'about' : pathname.startsWith('/gear') ? 'gear' : pathname.startsWith('/learning-hub') ? 'learning' : 'home';
 ---
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
