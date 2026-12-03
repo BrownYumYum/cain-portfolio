@@ -111,7 +111,7 @@
       if(state==='denied'){show('Oops! That is not the right access password.');return;}
       if(state==='expired'){show('Our session ended. Unlock me again!');return;}
       if(state==='limited'){show('I need a little break. Try again later.');return;}
-      if(state==='trouble'){show('Something went wrong. Please try again.');return;}
+      if(state==='trouble'){show('Your input is preserved. Check the message below the chat.');return;}
       if(state==='unlocked'){const name=document.documentElement.dataset.orionVisitor;show(name?'Welcome to the camp, '+name+'! ✦':'Access granted! Welcome to the camp.');return;}
       show(lines[previous]);
       if(!document.hidden&&!reduced.matches)timer=window.setTimeout(cycle,6500);
