@@ -23,7 +23,7 @@ export async function completeAnswer({create,params,deadline,now=Date.now,onAtte
     if(left<6000)throw lastError||new IncompleteAnswer('time_budget');
     let result;
     try{
-      const system=i===0?params.system:[...params.system,{type:'text',text:'Return a complete, more concise answer to the original request. Prioritize essential information and finish every sentence. For a role comparison, include all required sections with concise evidence.'}];
+      const system=i===0?params.system:[...params.system,{type:'text',text:'Return a complete, more concise answer to the original request in the natural conversational voice of ORION. Prioritize essential information and finish every sentence. For a role comparison, retain the main documented evidence, transferable experience and material uncertainties without forcing a report template.'}];
       result=await create({...params,system},{timeout:Math.min(i===0?20000:14000,left),maxRetries:0});
       const answer=(Array.isArray(result?.content)?result.content:[]).filter(b=>b?.type==='text'&&typeof b.text==='string').map(b=>b.text).join('\n').trim();
       // Unknown/missing stop reasons cannot prove completion. Only completed
