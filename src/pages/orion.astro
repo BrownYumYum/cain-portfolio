@@ -225,14 +225,20 @@ const promptGroups = [
       message='ORION access is not available yet. Please contact the portfolio owner.';
     }else if(/no answer|empty response/i.test(original)){
       message='ORION did not return an answer. Please try your question again.';
+    }else if(code===422){
+      message=original||'This document could not be analyzed. Paste the job description as text.';
+    }else if(/ORION-INCOMPLETE/.test(original)){
+      message='I couldn’t finish a complete answer after retrying. Your input is preserved. Try a narrower question, or contact Cain. (ORION-INCOMPLETE)';
+    }else if(/ORION-UPSTREAM/.test(original)){
+      message='The AI service did not respond reliably. Your input is preserved. Try again later. (ORION-UPSTREAM)';
     }else if(code>=500){
-      message='ORION is temporarily unavailable. Please try again shortly.';
+      message=/ORION-AI/.test(original)?original:'ORION is temporarily unavailable. Your input is preserved.';
     }else if(action==='lock'){
       message='Unable to end the session. Please try again.';
     }
     (active?error:passwordError).textContent=message;
     guideState(state);
-    status.textContent=active?'Try again':state==='denied'?'Access denied':state==='expired'?'Session expired':'Private access';
+    status.textContent=active?'Request unsuccessful':state==='denied'?'Access denied':state==='expired'?'Session expired':'Private access';
   }
   function scrollEnd(force=false) {
     if(force||messages.scrollHeight-messages.scrollTop-messages.clientHeight<110)messages.scrollTop=messages.scrollHeight;
@@ -270,7 +276,7 @@ const promptGroups = [
       if(follow)scrollEnd(true);
       await new Promise<void>(resolve=>window.setTimeout(resolve,18));
     }
-    paragraph.classList.remove('is-revealing');div.removeAttribute('aria-busy');scrollEnd();
+    paragraph.textContent=answer;paragraph.classList.remove('is-revealing');div.removeAttribute('aria-busy');scrollEnd();
   }
   function resizeComposer(){question.style.height='auto';question.style.height=Math.min(question.scrollHeight,120)+'px';}
   question.addEventListener('input',resizeComposer);
@@ -302,7 +308,7 @@ const promptGroups = [
   questionForm.addEventListener('submit',async e=>{
     e.preventDefault();const text=question.value.trim();if(!active||busy||!text)return;
     if(accessDetails&&(accessDetails.remaining<=0||accessDetails.expiresAt<=Date.now())){showError(new OrionRequestError('Access code question limit reached',429,'ask'),'ask');return;}
-    busy=true;clearErrors();question.value='';resizeComposer();add('user',text);
+    busy=true;clearErrors();question.value='';resizeComposer();const sent=add('user',text);
     const button=questionForm.querySelector<HTMLButtonElement>('button')!;
     syncComposer();lock.disabled=true;status.textContent='Thinking…';
     guideState('thinking');
@@ -316,7 +322,7 @@ const promptGroups = [
       history.push({role:'user',content:text},{role:'assistant',content:result.answer});history=history.slice(-10);
     }catch(e){
       thinking.remove();
-      failed=true;showError(e,'ask');
+      failed=true;sent.div.remove();showError(e,'ask');
       if(active&&e instanceof OrionRequestError&&e.status===429&&/access code question limit/i.test(e.message)){try{await refreshAccess();}catch{/* preserve original feedback */}}
       if(active&&!question.value){question.value=text;resizeComposer();}
     }
@@ -331,13 +337,13 @@ const promptGroups = [
     const text=roleText.value.trim(),pdf=pdfData;
     if(!pdf&&text.length<20){roleStatus.textContent='Enter a job description of at least 20 characters.';return;}
     busy=true;clearErrors();syncComposer();lock.disabled=true;status.textContent='Analyzing role…';guideState('thinking');
-    add('user',pdf?'Compare the uploaded PDF job description.':'Compare this job description:\n'+text);
+    const sent=add('user',pdf?'Compare the uploaded PDF job description.':'Compare this job description:\n'+text);
     const thinking=showThinking();
     try{
       const result=await api('compare',pdf?{pdf,consent:pdfApproved.checked}:{question:text});
       if(typeof result.answer!=='string'||!result.answer.trim())throw Error('No comparison returned.');
       thinking.remove();status.textContent='Responding…';guideState('speaking');await revealAnswer(result.answer);clearRole();setRoleOpen(false);
-    }catch(e){showError(e,'ask');}finally{thinking.remove();busy=false;lock.disabled=false;syncComposer();if(active){status.textContent='Access granted';guideState('idle');}}
+    }catch(e){sent.div.remove();showError(e,'ask');if(active)setRoleOpen(true);}finally{thinking.remove();busy=false;lock.disabled=false;syncComposer();if(active&&!error.textContent){status.textContent='Access granted';guideState('idle');}}
   });
   suggestions.forEach(b=>b.addEventListener('click',()=>{if(active&&!busy&&!b.disabled){question.value=b.dataset.question||'';resizeComposer();questionForm.scrollIntoView({block:'nearest',behavior:'auto'});question.focus({preventScroll:true});}}));
   lock.addEventListener('click',async()=>{if(busy)return;clearErrors();try{await api('lock');setAccess(false);password.focus();}catch(e){showError(e,'lock');}});
