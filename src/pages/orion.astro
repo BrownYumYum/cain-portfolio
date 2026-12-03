@@ -301,8 +301,8 @@ const promptGroups = [
       const custom=typeof welcome?.welcomeMessage==='string'?welcome.welcomeMessage.trim().slice(0,500):'';
       if(name)document.documentElement.dataset.orionVisitor=name;else delete document.documentElement.dataset.orionVisitor;
       if(!messages.childElementCount){
-        const greeting=(name?'Good to have you here, '+name+'.':'Good to have you here.')+' I’m ORION — Cain’s AI portfolio companion.';
-        add('assistant',greeting+(custom?'\n\n'+custom:'\n\nI can introduce you to the person behind the projects, walk you through his engineering decisions, or compare a job description with his documented experience. Try a suggested question, or open Role Explorer to import a PDF, Word or text document. Where shall we begin?'));
+        const greeting=(name?'Good to have you here, '+name+'.':'Good to have you here.')+' 👋 I’m ORION — Cain’s AI portfolio companion.';
+        add('assistant',greeting+(custom?'\n\n'+custom:'\n\nCurious about the person behind the projects? 🧭 We can explore his engineering journey, dig into how his applications work, or compare a job description with his documented experience. Pick a suggested question, ask your own, or try Role Explorer with a PDF, Word or text document. Where shall we begin?'));
       }
     }
   }
