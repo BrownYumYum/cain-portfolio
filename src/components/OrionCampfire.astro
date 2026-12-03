@@ -153,7 +153,7 @@
 .orion-camp-art{background:transparent;overflow:visible;mask-image:none;-webkit-mask-image:none}
 .orion-camp-caption{background:transparent;border:0;padding:0 8px 10px;text-shadow:0 2px 8px #071b14}
 @media(min-width:1041px){
-  .orion-campsite{align-self:end;margin-bottom:clamp(26px,7vh,76px)}
+  .orion-campsite{align-self:start;margin:0}
   .orion-camp-art{width:100%;max-height:none;overflow:visible}
 }
 @media(max-width:1040px){.orion-campsite{background:transparent;gap:8px}.orion-camp-caption{padding:8px}.orion-camp-art{max-width:245px}}
@@ -166,9 +166,11 @@
 .orion-speech.is-speaking{animation:camp-speech-in .24s ease-out both}
 @keyframes camp-speech-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:1041px){
-  .orion-campsite{align-self:center;margin-top:30px;margin-bottom:0}
+  .orion-campsite{align-self:start;position:sticky;top:88px;margin:0;min-width:0}
   .orion-camp-caption{padding-top:8px}
-  .orion-speech-slot{min-height:74px;padding-right:3%}
+  .orion-speech-slot{min-height:74px;padding-right:3%;box-sizing:border-box}
+  .orion-camp-art{max-height:clamp(120px,calc(100vh - 300px),320px);width:100%;object-fit:contain}
+  @supports(height:100dvh){.orion-camp-art{max-height:clamp(120px,calc(100dvh - 300px),320px)}}
 }
 @media(max-width:1040px){
   .orion-campsite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;align-items:center}
