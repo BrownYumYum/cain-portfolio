@@ -1,15 +1,15 @@
 ---
 layout: ../../layouts/ProjectLayout.astro
-title: "ORION AI — Portfolio Assistant"
+title: "ORION Jr. — Portfolio Assistant"
 description: "A recruiter-facing portfolio AI with controlled access, personalization, quota enforcement and usage monitoring."
 category: "Full-stack AI · Serverless"
 ---
 
-# ORION AI — Portfolio Assistant
+# ORION Jr. — Portfolio Assistant
 
-ORION AI is the interactive guide I developed for this website. It helps recruiters explore my public engineering projects, experience and qualifications through conversation. It shares the ORION application identity with ORION Desktop while accurately distinguishing its own provider-hosted inference engine and the original model developer.
+ORION Jr. is the interactive guide I developed for this website. It helps recruiters explore my public engineering projects, experience and qualifications through conversation. ORION Jr. is the friendly, smaller companion in the ORION application family. It uses its own provider-hosted inference engine, separate from ORION Desktop — Starforge Edition.
 
-[Launch Ask ORION →](/orion/) — access code required.
+[Launch Ask ORION Jr. →](/orion/) — access code required.
 
 ## Architecture and implementation
 
@@ -23,11 +23,11 @@ The visitor interface is designed to show remaining questions and expiration inf
 
 ## Engineering choices
 
-The application supplies public portfolio context and a consistent ORION identity through system instructions. It distinguishes the application developer, Cain Macias, from the underlying model developer and identifies the configured inference model when asked. This is application-level identity and attribution, not foundation-model training. It is instructed to distinguish implemented work from future plans. It does not have access to private employer records or business-system tools. The interface progressively reveals completed answers rather than claiming live token streaming.
+The application supplies public portfolio context and a consistent ORION Jr. identity through system instructions. It distinguishes the application developer, Cain Macias, from the underlying model developer and identifies the configured inference model when asked. This is application-level identity and attribution, not foundation-model training. It is instructed to distinguish implemented work from future plans. It does not have access to private employer records or business-system tools. The interface progressively reveals completed answers rather than claiming live token streaming.
 
 ## Current status
 
-The application is available through the website's Ask ORION navigation. The administrator login and code-generation interface have been exercised. Recent quota extension and usage monitoring changes have source and mock-storage checks; their latest live behavior has not yet been fully verified. Usage reporting is best effort, not authoritative billing data.
+The application is available through the website's Ask ORION Jr. navigation. The administrator login and code-generation interface have been exercised. Recent quota extension and usage monitoring changes have source and mock-storage checks; their latest live behavior has not yet been fully verified. Usage reporting is best effort, not authoritative billing data.
 
 [Explore ORION Desktop](/projects/orion-desktop/) for the separate native local-model application.
 
@@ -37,4 +37,8 @@ Role Explorer compares pasted job requirements or imported documents against doc
 
 ## Conversational experience
 
-ORION uses an original assistant persona designed for clear, natural conversation: concise direct answers, context-aware follow-ups, restrained humor, evidence-backed explanations, and uncertainty when information is missing. It uses a bounded recent conversation history and owner-approved professional reflections to make conversation more personal without pretending to be human or making unsupported claims. Its persona is configured through instructions, not a separately trained model.
+ORION Jr. uses an original assistant persona designed for clear, natural conversation: concise direct answers, context-aware follow-ups, restrained humor, evidence-backed explanations, and uncertainty when information is missing. It uses a bounded recent conversation history and owner-approved professional reflections to make conversation more personal without pretending to be human or making unsupported claims. Its persona is configured through instructions, not a separately trained model.
+
+## Project guide
+
+A small ORION Jr. invitation appears on the Work page and individual case studies. Visitors can dismiss it or open the assistant with a predefined, project-specific question ready to edit after unlocking. The invitation itself makes no inference requests and uses no question allowance. The project guide's latest live behavior remains to be verified.

@@ -44,4 +44,4 @@ Agent control and explicit tool approval, CPU and RAM telemetry, broader hardwar
 
 ## Related project
 
-[ORION AI — Portfolio Assistant](/projects/orion-portfolio-ai/) is a separate serverless web application that answers questions about my public work. It is not a browser connection to my local laptop or a hosted version of the desktop models.
+[ORION Jr. — Portfolio Assistant](/projects/orion-portfolio-ai/) is a separate serverless web application that answers questions about my public work. It is not a browser connection to my local laptop or a hosted version of the desktop models.

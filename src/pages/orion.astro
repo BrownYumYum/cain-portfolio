@@ -47,7 +47,7 @@ const promptGroups = [
     ]
   },
   {
-    "title": "Meet ORION",
+    "title": "Meet ORION Jr.",
     "description": "Discover what this assistant can do.",
     "items": [
       [
@@ -66,41 +66,43 @@ const promptGroups = [
   }
 ];
 ---
-<Layout title="Ask ORION — Cain Macias" description="Private AI guide to my public engineering portfolio and professional experience.">
+<Layout title="Ask ORION Jr. — Cain Macias" description="Private AI guide to my public engineering portfolio and professional experience.">
   <section class="orion-page" aria-labelledby="orion-title">
     <header class="orion-intro">
       <span class="orion-guide-mark" aria-hidden="true">✦</span>
 
-      <div><p class="orion-kicker">PRIVATE PORTFOLIO ASSISTANT</p><h1 id="orion-title">Ask ORION</h1><p>Curious about my work, how I think, or what I could bring to a team? Ask ORION.</p></div>
+      <div><p class="orion-kicker">PRIVATE PORTFOLIO ASSISTANT</p><h1 id="orion-title">Ask ORION Jr.</h1><p>Curious about my work, how I think, or what I could bring to a team? Ask ORION Jr..</p></div>
     </header>
     <div class="orion-grid">
       <OrionCampfire />
       <div class="orion-chat">
-        <header class="orion-chat-header"><strong>✦ ORION <span class="orion-console-label">/ PORTFOLIO COMPANION</span></strong><span id="orion-status">Private access</span><button type="button" id="orion-lock" hidden>Lock</button></header>
+        <header class="orion-chat-header"><strong>✦ ORION Jr. <span class="orion-console-label">/ PORTFOLIO COMPANION</span></strong><span id="orion-status">Private access</span><button type="button" id="orion-lock" hidden>Lock</button></header>
         <div id="orion-locked" class="orion-locked">
           <div class="orion-lock-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" shape-rendering="crispEdges"><path d="M9 14V7h3V4h8v3h3v7h5v15H4V14z" fill="#b8d495"/><path d="M12 14V9h2V7h4v2h2v5zM14 19h4v4h-1v3h-2v-3h-1z" fill="#142f21"/></svg></div>
           <h2>Private access</h2><p>Enter the access password provided to you to start a conversation.</p>
-          <form id="orion-unlock-form"><label for="orion-password">Access password</label><input id="orion-password" name="password" type="password" autocomplete="current-password" required maxlength="256" aria-describedby="orion-password-error" /><p id="orion-password-error" class="orion-error orion-password-error" role="alert"></p><button type="submit">Unlock ORION ✦</button></form>
-          <p class="orion-contact">Need access? <a href="mailto:cainmacias69@gmail.com?subject=ORION%20portfolio%20access">Request a password ↗</a></p>
+          <form id="orion-unlock-form"><label for="orion-password">Access password</label><input id="orion-password" name="password" type="password" autocomplete="current-password" required maxlength="256" aria-describedby="orion-password-error" /><p id="orion-password-error" class="orion-error orion-password-error" role="alert"></p><button type="submit">Unlock ORION Jr. ✦</button></form>
+          <p class="orion-contact">Need access? <a href="mailto:cainmacias69@gmail.com?subject=ORION Jr.%20portfolio%20access">Request a password ↗</a></p>
         </div>
         <div id="orion-conversation" hidden>
           <div class="orion-panel-toolbar" aria-label="Conversation tools"><button type="button" id="orion-access-toggle" aria-controls="orion-access-details" aria-expanded="false" hidden>Access details</button><button type="button" id="orion-role-toggle" aria-controls="orion-role-panel" aria-expanded="false">✦ Role Explorer</button></div>
-          <div id="orion-access-details" class="orion-access-details" hidden><div class="orion-panel-heading"><strong id="orion-access-summary" aria-live="polite"></strong><button type="button" id="orion-access-close" class="orion-panel-close" aria-label="Hide access details" title="Hide access details">×</button></div><p id="orion-access-expiry"></p><p>Need more questions or time? <a href="mailto:cainmacias69@gmail.com?subject=ORION%20access%20extension">Contact Cain to extend your existing code ↗</a></p><button type="button" id="orion-access-refresh">Refresh allowance</button><small>Each submitted AI request counts toward the allowance, including failed requests.</small></div>
+          <div id="orion-access-details" class="orion-access-details" hidden><div class="orion-panel-heading"><strong id="orion-access-summary" aria-live="polite"></strong><button type="button" id="orion-access-close" class="orion-panel-close" aria-label="Hide access details" title="Hide access details">×</button></div><p id="orion-access-expiry"></p><p>Need more questions or time? <a href="mailto:cainmacias69@gmail.com?subject=ORION Jr.%20access%20extension">Contact Cain to extend your existing code ↗</a></p><button type="button" id="orion-access-refresh">Refresh allowance</button><small>Each submitted AI request counts toward the allowance, including failed requests.</small></div>
           <div id="orion-role-panel" class="orion-role-panel" hidden><div class="orion-panel-heading"><strong>✦ Role Explorer</strong><button type="button" id="orion-role-close" class="orion-panel-close" aria-label="Close Role Explorer" title="Close Role Explorer">×</button></div><p>Compare a job description with documented experience, skills and gaps. No hiring recommendation or personality score.</p><div id="orion-role-form"><label for="orion-role-text">Review or paste job description (up to 12,000 characters)</label><textarea id="orion-role-text" maxlength="12000" rows="7" placeholder="Paste the role responsibilities and qualifications…"></textarea><label for="orion-role-file">Or import PDF, Word (.docx), or text (.txt), up to 2 MiB</label><input id="orion-role-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"/><p id="orion-role-file-status" role="status"></p><p>PDF, Word and text documents are read in your browser. Review and edit the extracted text before analyzing. Only the text you submit is sent to the AI provider; the original file is not uploaded. Do not include confidential or sensitive information. Scanned PDFs without selectable text require manual text entry. Each comparison uses one question.</p><button type="button" id="orion-role-submit">Analyze role ↗</button><button type="button" id="orion-role-clear">Clear document</button></div></div><div id="orion-messages" class="orion-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
           <form id="orion-question-form" class="orion-question"><label for="orion-question">Ask a question</label><div><textarea id="orion-question" rows="1" maxlength="1200" required enterkeyhint="send" placeholder="What would you like to know?"></textarea><button type="submit" aria-label="Send question">Send <span aria-hidden="true">➤</span></button></div><small class="orion-keyboard-hint">Enter to send · Shift + Enter for a new line</small></form>
         </div>
         <p id="orion-error" role="alert" class="orion-error"></p>
       </div>
       <aside class="orion-side">
-        <section class="orion-discovery"><h2>Explore with ORION</h2><p class="discovery-intro">Choose a topic or ask something entirely your own. Suggested questions appear in the composer for you to edit before sending.</p>{promptGroups.map((group,index)=><details class="discovery-group" open={index===0}><summary><span>{group.title}</span><small>{group.description}</small></summary><div class="orion-prompts">{group.items.map(([label,q])=><button type="button" data-question={q} disabled title={q}>› {label}</button>)}</div></details>)}</section>
-        <section class="orion-capabilities" aria-labelledby="orion-capabilities-title"><p class="capability-kicker">✦ YOUR AI PORTFOLIO COMPANION</p><h2 id="orion-capabilities-title">More than a chat</h2><dl><div><dt>Get to know Cain</dt><dd>Explore his career journey, qualifications and approved professional reflections.</dd></div><div><dt>Understand the engineering</dt><dd>Discuss documented architecture, decisions, implementation details and demonstration results.</dd></div><div><dt>Compare a job description</dt><dd>Paste up to 12,000 characters or import PDF, DOCX or TXT files up to 2 MiB. Identify documented evidence, transferable skills and gaps. Not a hiring verdict.</dd></div></dl><button id="orion-role-shortcut" type="button" disabled>Open Role Explorer ↗</button><p class="capability-note">Unlock ORION to use these features. PDF, Word and text imports are extracted locally and can be reviewed before sending. One analysis uses one question.</p><a href="/projects/">Browse all case studies ↗</a></section>
-        <section><h2>About ORION</h2><p>ORION is my AI portfolio assistant, developed by Cain Macias and powered by a provider-hosted language model through Netlify AI Gateway. It shares its application identity with ORION Desktop, but is a separate web edition. It does not access private business systems or execute actions. Answers may be imperfect; verify important details in my case studies.</p><p>Please don't enter sensitive information. Your questions are processed by the AI provider; conversation text is held in this page for context and cleared on lock or refresh.</p><a href="/projects">Explore the case studies ↗</a></section>
+        <section class="orion-discovery"><h2>Explore with ORION Jr.</h2><p class="discovery-intro">Choose a topic or ask something entirely your own. Suggested questions appear in the composer for you to edit before sending.</p>{promptGroups.map((group,index)=><details class="discovery-group" open={index===0}><summary><span>{group.title}</span><small>{group.description}</small></summary><div class="orion-prompts">{group.items.map(([label,q])=><button type="button" data-question={q} disabled title={q}>› {label}</button>)}</div></details>)}</section>
+        <section class="orion-capabilities" aria-labelledby="orion-capabilities-title"><p class="capability-kicker">✦ YOUR AI PORTFOLIO COMPANION</p><h2 id="orion-capabilities-title">More than a chat</h2><dl><div><dt>Get to know Cain</dt><dd>Explore his career journey, qualifications and approved professional reflections.</dd></div><div><dt>Understand the engineering</dt><dd>Discuss documented architecture, decisions, implementation details and demonstration results.</dd></div><div><dt>Compare a job description</dt><dd>Paste up to 12,000 characters or import PDF, DOCX or TXT files up to 2 MiB. Identify documented evidence, transferable skills and gaps. Not a hiring verdict.</dd></div></dl><button id="orion-role-shortcut" type="button" disabled>Open Role Explorer ↗</button><p class="capability-note">Unlock ORION Jr. to use these features. PDF, Word and text imports are extracted locally and can be reviewed before sending. One analysis uses one question.</p><a href="/projects/">Browse all case studies ↗</a></section>
+        <section><h2>About ORION Jr.</h2><p>ORION Jr. is my AI portfolio assistant, developed by Cain Macias and powered by a provider-hosted language model through Netlify AI Gateway. ORION Jr. is the smaller portfolio guide in the ORION family. ORION Desktop — Starforge Edition is a separate local AI workstation. It does not access private business systems or execute actions. Answers may be imperfect; verify important details in my case studies.</p><p>Please don't enter sensitive information. Your questions are processed by the AI provider; conversation text is held in this page for context and cleared on lock or refresh.</p><a href="/projects">Explore the case studies ↗</a></section>
       </aside>
     </div>
   </section>
 </Layout>
 <script>
   import {extractDocx} from '../lib/orion-docx';
+  import {orionProjectTopic} from '../data/orionProjects';
+  let projectPrompt=orionProjectTopic(new URLSearchParams(window.location.search).get('project'))?.prompt;
   const locked = document.querySelector<HTMLElement>('#orion-locked')!;
   const conversation = document.querySelector<HTMLElement>('#orion-conversation')!;
   const status = document.querySelector<HTMLElement>('#orion-status')!;
@@ -176,8 +178,8 @@ const promptGroups = [
     const timer=window.setTimeout(()=>controller.abort(),action==='ask'||action==='compare'?48000:15000);
     try{
       response=await fetch('/api/orion',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
-      data=await response.json().catch(e=>{if(controller.signal.aborted)throw e;return {error:'ORION is currently unavailable.'};});
-    }catch{if(controller.signal.aborted)throw new OrionRequestError('Request timed out. Your input is preserved. The request may have used one question. (ORION-TIMEOUT)',504,action);throw new OrionRequestError('Cannot reach ORION. Check your connection and try again.',0,action);}
+      data=await response.json().catch(e=>{if(controller.signal.aborted)throw e;return {error:'ORION Jr. is currently unavailable.'};});
+    }catch{if(controller.signal.aborted)throw new OrionRequestError('Request timed out. Your input is preserved. The request may have used one question. (ORION-TIMEOUT)',504,action);throw new OrionRequestError('Cannot reach ORION Jr.. Check your connection and try again.',0,action);}
     finally{window.clearTimeout(timer);}
     if(response.status===401 && (action==='ask'||action==='compare')) setAccess(false);
     if((action==='ask'||action==='compare')&&data.access)renderAccess(data.access);
@@ -216,9 +218,9 @@ const promptGroups = [
       message='Too many requests or the AI usage limit was reached. Please try again later.';
       state='limited';
     }else if(code===0&&/Session cookie unavailable/i.test(original)){
-      message='Your browser blocked the session cookie. Open ORION in its own browser tab and try again.';
+      message='Your browser blocked the session cookie. Open ORION Jr. in its own browser tab and try again.';
     }else if(code===0){
-      message='Could not connect to ORION. Check your internet connection and try again.';
+      message='Could not connect to ORION Jr.. Check your internet connection and try again.';
     }else if(code===403){
       message='This request was not permitted. Refresh the page and try again.';
     }else if(code===413){
@@ -226,9 +228,9 @@ const promptGroups = [
     }else if(code===400){
       message='The request could not be accepted. Check your input and try again.';
     }else if(/not been configured/i.test(original)){
-      message='ORION access is not available yet. Please contact the portfolio owner.';
+      message='ORION Jr. access is not available yet. Please contact the portfolio owner.';
     }else if(/no answer|empty response/i.test(original)){
-      message='ORION did not return an answer. Please try your question again.';
+      message='ORION Jr. did not return an answer. Please try your question again.';
     }else if(code===422){
       message=original||'This document could not be analyzed. Paste the job description as text.';
     }else if(/ORION-TIMEOUT/.test(original)){
@@ -238,7 +240,7 @@ const promptGroups = [
     }else if(/ORION-UPSTREAM/.test(original)){
       message='The AI service did not respond reliably. Your input is preserved. Try again later. (ORION-UPSTREAM)';
     }else if(code>=500){
-      message=/ORION-AI/.test(original)?original:'ORION is temporarily unavailable. Your input is preserved.';
+      message=/ORION-AI/.test(original)?original:'ORION Jr. is temporarily unavailable. Your input is preserved.';
     }else if(action==='lock'){
       message='Unable to end the session. Please try again.';
     }
@@ -253,7 +255,7 @@ const promptGroups = [
     const div=document.createElement('div');div.className='orion-message '+role;
     const avatar=document.createElement('span');avatar.className='orion-message-avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=role==='assistant'?'✦':'Y';
     const body=document.createElement('div');body.className='orion-message-body';
-    const who=document.createElement('strong');who.textContent=role==='assistant'?'ORION':'You';
+    const who=document.createElement('strong');who.textContent=role==='assistant'?'ORION Jr.':'You';
     const paragraph=document.createElement('p');paragraph.textContent=content;
     body.append(who,paragraph);div.append(avatar,body);messages.append(div);scrollEnd(true);
     return {div,paragraph};
@@ -261,7 +263,7 @@ const promptGroups = [
   function showThinking() {
     const {div,paragraph}=add('assistant','');
     div.classList.add('is-thinking');
-    paragraph.setAttribute('aria-label','ORION is thinking');
+    paragraph.setAttribute('aria-label','ORION Jr. is thinking');
     const dots=document.createElement('span');dots.className='orion-thinking-dots';dots.setAttribute('aria-hidden','true');
     for(let i=0;i<3;i++)dots.append(document.createElement('i'));
     paragraph.append(dots);
@@ -297,19 +299,20 @@ const promptGroups = [
     renderAccess(allowed?welcome?.access||null:null);
     if(!allowed){clearRole();setRoleOpen(false);setAccessOpen(false);delete document.documentElement.dataset.orionVisitor;history=[];messages.replaceChildren();question.value='';resizeComposer();guideState('idle');}
     else{
+      if(projectPrompt&&!question.value){question.value=projectPrompt;resizeComposer();projectPrompt=undefined;const url=new URL(window.location.href);url.searchParams.delete('project');try{window.history.replaceState(window.history.state,'',url);}catch{}}
       const name=typeof welcome?.displayName==='string'?welcome.displayName.trim().slice(0,80):'';
       const custom=typeof welcome?.welcomeMessage==='string'?welcome.welcomeMessage.trim().slice(0,500):'';
       if(name)document.documentElement.dataset.orionVisitor=name;else delete document.documentElement.dataset.orionVisitor;
       if(!messages.childElementCount){
-        const greeting=(name?'Good to have you here, '+name+'.':'Good to have you here.')+' 👋 I’m ORION — Cain’s AI portfolio companion.';
+        const greeting=(name?'Good to have you here, '+name+'.':'Good to have you here.')+' 👋 I’m ORION Jr. — Cain’s AI portfolio companion.';
         add('assistant',greeting+(custom?'\n\n'+custom:'\n\nCurious about the person behind the projects? 🧭 We can explore his engineering journey, dig into how his applications work, or compare a job description with his documented experience. Pick a suggested question, ask your own, or try Role Explorer with a PDF, Word or text document. Where shall we begin?'));
       }
     }
   }
   unlockForm.addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;busy=true;clearErrors();guideState('thinking');const button=unlockForm.querySelector<HTMLButtonElement>('button')!;button.disabled=true;button.textContent='Checking…';
-    try{await api('unlock',{password:password.value});const session=await api('status');if(!session.authenticated)throw new OrionRequestError('Session cookie unavailable. Open ORION in its own browser tab and try again.',0,'unlock');setAccess(true,session.welcome);guideState('unlocked');question.focus();}catch(e){showError(e,'unlock');password.focus({preventScroll:true});}
-    finally{password.value='';button.disabled=false;button.textContent='Unlock ORION ✦';busy=false;syncComposer();}
+    try{await api('unlock',{password:password.value});const session=await api('status');if(!session.authenticated)throw new OrionRequestError('Session cookie unavailable. Open ORION Jr. in its own browser tab and try again.',0,'unlock');setAccess(true,session.welcome);guideState('unlocked');question.focus();}catch(e){showError(e,'unlock');password.focus({preventScroll:true});}
+    finally{password.value='';button.disabled=false;button.textContent='Unlock ORION Jr. ✦';busy=false;syncComposer();}
   });
   questionForm.addEventListener('submit',async e=>{
     e.preventDefault();const text=question.value.trim();if(!active||busy||!text)return;
@@ -322,7 +325,7 @@ const promptGroups = [
     let failed=false;
     try{
       const result=await api('ask',{question:text,history:history.slice(-10)});
-      if(typeof result.answer!=='string'||!result.answer.trim())throw Error('ORION returned an empty response. Please try again.');
+      if(typeof result.answer!=='string'||!result.answer.trim())throw Error('ORION Jr. returned an empty response. Please try again.');
       thinking.remove();status.textContent='Responding…';guideState('speaking');
       await revealAnswer(result.answer);
       history.push({role:'user',content:text},{role:'assistant',content:result.answer});history=history.slice(-10);

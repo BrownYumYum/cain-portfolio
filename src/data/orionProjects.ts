@@ -1,0 +1,39 @@
+// Only predefined project prompts are accepted from navigation links.
+const topics = {
+  "all": {
+    "name": "the projects",
+    "prompt": "Give me a quick tour of Cain's engineering projects. What problems do they solve?"
+  },
+  "orion-desktop": {
+    "name": "ORION Desktop",
+    "prompt": "Walk me through ORION Desktop — Starforge Edition. How does it manage local models and measure inference performance?"
+  },
+  "jeansrs-ops": {
+    "name": "JEANSRS.OPS",
+    "prompt": "Explain JEANSRS.OPS, its enterprise integrations and its human-supervised AI workforce."
+  },
+  "orion-portfolio-ai": {
+    "name": "ORION Jr.",
+    "prompt": "How were you built, ORION Jr.? Explain your architecture, access controls and Role Explorer, and how you differ from ORION Desktop."
+  },
+  "python-automation-engine": {
+    "name": "Python automation",
+    "prompt": "Explain Cain's Python automation and reconciliation project. What business problems does it solve?"
+  },
+  "enterprise-migration": {
+    "name": "enterprise migration",
+    "prompt": "How did Cain approach enterprise system migration, data mapping and validation?"
+  },
+  "b2b-ordering-platform": {
+    "name": "B2B ordering",
+    "prompt": "Walk me through Cain's B2B ordering platform, pricing, database, cloud infrastructure and ERP-connected workflows."
+  },
+  "django-mongodb-infrastructure": {
+    "name": "Django and MongoDB",
+    "prompt": "What does Cain's Django and MongoDB data platform do, and what engineering decisions are documented?"
+  }
+} as const;
+export function orionProjectTopic(slug:string|null|undefined){
+  if(!slug||!Object.prototype.hasOwnProperty.call(topics,slug))return undefined;
+  return topics[slug as keyof typeof topics];
+}

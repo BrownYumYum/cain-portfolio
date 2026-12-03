@@ -4,6 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PixelForest from '../components/PixelForest.astro';
 import OrionNightForest from '../components/OrionNightForest.astro';
+import OrionProjectGuide from '../components/OrionProjectGuide.astro';
 
 interface Props {
   title?: string;
@@ -46,5 +47,6 @@ const forestTrail = pathname.startsWith('/orion') ? 'orion' : pathname.startsWit
       <slot />
     </main>
     <SiteFooter />
+    {forestTrail === 'work' && <OrionProjectGuide />}
   </body>
 </html>

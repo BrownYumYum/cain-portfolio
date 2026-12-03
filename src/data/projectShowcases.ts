@@ -79,7 +79,7 @@ export const projectShowcases = [
   },
   {
     "slug": "orion-portfolio-ai",
-    "title": "ORION AI — Portfolio Assistant",
+    "title": "ORION Jr. — Portfolio Assistant",
     "status": "Web application · implemented",
     "metrics": [
       [
