@@ -2,11 +2,17 @@
 // Never send unfinished model text as a complete answer or insert it into history.
 export const ANSWER_BUDGET_MS=35000;
 export const MAX_ATTEMPTS=2;
+// Haiku 5.5 defaults to thinking, which consumes the shared output budget.
+// Explicitly disable it for bounded portfolio Q&A; unknown model overrides
+// retain their own defaults rather than receiving unsupported parameters.
+export function inferenceControls(model){
+  return /^claude-haiku-5-5(?:-\d{8}|-latest)?$/.test(model)?{thinking:{type:'disabled'},output_config:{effort:'low'}}:{};
+}
 export class IncompleteAnswer extends Error {
   constructor(reason){super('Model did not finish the answer');this.name='IncompleteAnswer';this.reason=reason;}
 }
 export function retryable(error){
-  if(error instanceof IncompleteAnswer)return true;
+  if(error instanceof IncompleteAnswer)return error.reason!=='refusal'&&error.reason!=='tool_use';
   if([408,409,500,502,503,504,529].includes(error?.status))return true;
   return ['APIConnectionError','APIConnectionTimeoutError'].includes(error?.name);
 }
@@ -29,7 +35,7 @@ export async function completeAnswer({create,params,deadline,now=Date.now,onAtte
       return answer;
     }catch(e){
       lastError=e;
-      onAttempt({answered:false,usage:result?.usage,reason:e instanceof IncompleteAnswer?e.reason:e?.name||'Error'});
+      onAttempt({answered:false,usage:result?.usage,reason:e instanceof IncompleteAnswer?e.reason:e?.name||'Error',textChars:(Array.isArray(result?.content)?result.content:[]).filter(b=>b?.type==='text'&&typeof b.text==='string').reduce((n,b)=>n+b.text.length,0),hasThinking:(Array.isArray(result?.content)?result.content:[]).some(b=>b?.type==='thinking'||b?.type==='redacted_thinking')});
       if(i+1>=MAX_ATTEMPTS||!retryable(e))throw e;
     }
   }
