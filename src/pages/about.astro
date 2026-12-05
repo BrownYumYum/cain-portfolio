@@ -126,6 +126,15 @@ import { membership, credentials } from '../data/learningHub';
       </div>
       <p class="credentials-intro">Hands-on AI engineering credentials alongside professional certificates in business analysis and project management.</p>
       <ul class="certification-list">
+        <li id="salesforce-trailhead">
+          <span class="certification-icon" aria-hidden="true">SF</span>
+          <div>
+            <strong>Build Your Salesforce Developer Career</strong>
+            <span>Salesforce Trailhead · Completed December 2026. Configured and tested an Agentforce agent using Agent Script and an Apex action, built a Lightning Web Component, and used Agentforce Vibes to troubleshoot data passed from Apex to the UI. Practiced metadata retrieval and deployment with Salesforce DX.</span>
+            <a class="credential-details-link" href="https://trailhead.salesforce.com/content/learn/trails/build-your-salesforce-developer-career" target="_blank" rel="noopener noreferrer">Explore the Trailhead learning path ↗</a>
+          </div>
+          <span class="certification-date">DEC 2026</span>
+        </li>
         {credentials.map(credential => <li class="certification-featured">
           <span class="certification-icon" aria-hidden="true">M</span>
           <div><strong>Microsoft Applied Skills: {credential.title}</strong><span>Microsoft · Earned {credential.displayDate} · {credential.skills}</span><a class="credential-details-link" href={credential.url} target="_blank" rel="noopener noreferrer">About this Microsoft credential ↗</a></div>
