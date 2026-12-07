@@ -50,10 +50,10 @@ const education = [
     </figure>
   </section>
 
-  <section class="ref-simple-section ref-reveal" aria-labelledby="whats-new-heading">
+  <section class="ref-simple-section ref-reveal milestone-section" aria-labelledby="whats-new-heading" aria-roledescription="carousel">
     <div class="ref-section-label"><span class="ref-label-line"></span> WHAT'S NEW <span class="ref-label-right">DECEMBER 2026</span></div>
     <div class="ref-section-heading"><h2 id="whats-new-heading">recent milestones</h2><a class="ref-text-link" href="/about#certifications-title">View credentials <span aria-hidden="true">↗</span></a></div>
-    <div class="news-grid">
+    <div class="news-grid" id="milestone-track" tabindex="0" role="group" aria-label="Recent milestone cards">
       <article class="news-card news-card--credential">
         <div class="news-credential-top">
           <div><span class="news-kicker">SALESFORCE TRAILHEAD · DEC 2026</span><h3>Build Your Salesforce Developer Career</h3></div>
@@ -62,7 +62,7 @@ const education = [
         <div class="ref-tags"><span class="tech-pill tech-pill--blue">Agentforce</span><span class="tech-pill tech-pill--mint">Apex</span><span class="tech-pill tech-pill--violet">Salesforce DX</span></div>
         <a href="/about#salesforce-trailhead" class="ref-text-link">View hands-on Salesforce work <span aria-hidden="true">↗</span></a>
       </article>
-      <article class="news-card news-card--credential news-card--microsoft news-membership">
+      <article class="news-card news-card--credential news-card--microsoft">
         <div class="news-credential-top">
           <div class="news-microsoft-mark" aria-hidden="true"><span class="news-microsoft-symbol">✦</span><span class="news-microsoft-submark">LEARNING</span></div>
           <div><span class="news-kicker">PROGRAM MEMBERSHIP · {membership.since.toUpperCase()}</span><h3>{membership.program} — {membership.status}</h3></div>
@@ -88,6 +88,14 @@ const education = [
         <div class="ref-tags"><span class="tech-pill tech-pill--amber">AMD ROCm</span><span class="tech-pill tech-pill--blue">HIP</span><span class="tech-pill tech-pill--mint">PyTorch</span></div>
         <a href="/about#certifications-title" class="ref-text-link">View earned credentials <span aria-hidden="true">↗</span></a>
       </article>
+    </div>
+    <div class="milestone-controls" hidden>
+      <button type="button" class="milestone-arrow" data-milestone-prev aria-label="Previous milestone" aria-controls="milestone-track"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="milestone-position">
+        <div class="milestone-dots" aria-label="Milestone positions"></div>
+        <span class="milestone-count" aria-live="polite" aria-atomic="true"></span>
+      </div>
+      <button type="button" class="milestone-arrow" data-milestone-next aria-label="Next milestone" aria-controls="milestone-track"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </section>
 
@@ -199,27 +207,46 @@ const education = [
     .sakura-hero-actions {gap:10px}
   }
 
-  .news-membership{grid-column:1/-1}.news-credential-list{margin:0;padding-left:19px;color:var(--text);font-size:14px;line-height:1.6}.news-credential-list li+li{margin-top:7px}.news-credential-list span{color:var(--muted)}
-  .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
-  .news-card{padding:25px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+  .news-credential-list{margin:0;padding-left:19px;color:var(--text);font-size:14px;line-height:1.6}.news-credential-list li+li{margin-top:7px}.news-credential-list span{color:var(--muted)}
+  .milestone-section{min-width:0;max-width:100%}
+  .news-grid{--milestone-gap:14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - var(--milestone-gap))/2);grid-template-rows:auto;align-items:stretch;gap:var(--milestone-gap);margin-top:18px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;padding-bottom:5px;min-width:0}
+  .news-grid:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+  .news-grid[data-enhanced]{scrollbar-width:none}
+  .news-grid[data-enhanced]::-webkit-scrollbar{display:none}
+  .news-grid .news-card{min-width:0;scroll-snap-align:start;box-sizing:border-box;overflow-wrap:anywhere}
+  .milestone-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+  .milestone-controls[hidden]{display:none}
+  .milestone-arrow{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--text);cursor:pointer;transition:background .15s,border-color .15s}
+  .milestone-arrow:not(:disabled):hover{border-color:var(--mint);color:var(--mint)}
+  .milestone-arrow:disabled{opacity:.4;cursor:default}
+  .milestone-arrow:focus-visible,.milestone-dots :global(.milestone-dot:focus-visible){outline:2px solid var(--mint);outline-offset:2px}
+  .milestone-position{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 12px;min-width:0}
+  .milestone-dots{display:flex;align-items:center;gap:2px}
+  .milestone-dots :global(.milestone-dot){width:26px;height:30px;display:grid;place-items:center;padding:0;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+  .milestone-dots :global(.milestone-dot)::after{content:"";width:8px;height:8px;border:1px solid currentColor;border-radius:2px}
+  .milestone-dots :global(.milestone-dot[aria-current="true"]){color:var(--mint)}
+  .milestone-dots :global(.milestone-dot[aria-current="true"])::after{background:currentColor}
+  .milestone-count{font:11px/1.5 'DM Mono',monospace;color:var(--muted);white-space:nowrap}
+  @media(prefers-reduced-motion:reduce){.milestone-arrow{transition:none}}
+  .news-card{padding:clamp(16px,2vw,22px);border:1px solid var(--line);border-radius:5px;background:var(--panel);display:flex;flex-direction:column;align-items:flex-start;gap:10px}
   .news-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
-  .news-card h3{font-size:clamp(19px,2.1vw,25px);font-weight:650;letter-spacing:-.03em;color:var(--text);margin:0}
-  .news-card p{color:var(--muted);line-height:1.65;margin:0}
-  .news-card .ref-tags{margin-top:auto}
-  .news-credential-top{display:flex;align-items:center;gap:19px;width:100%}
+  .news-card h3{font-size:clamp(18px,1.8vw,22px);font-weight:650;letter-spacing:-.03em;color:var(--text);margin:0}
+  .news-card p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+  .news-card .ref-tags{margin-top:0;flex-wrap:wrap}
+  .news-credential-top{display:flex;align-items:center;gap:12px;width:100%}
   .news-credential-top>div{min-width:0}
-  .news-badge{width:104px;height:104px;object-fit:contain;flex-shrink:0;border-radius:9px}
+  .news-badge{width:68px;height:68px;object-fit:contain;flex-shrink:0;border-radius:9px}
   .news-card--credential .news-kicker{display:block;margin-bottom:8px}
-  @media(max-width:410px){.news-badge{width:82px;height:82px}.news-credential-top{gap:13px}}
+  @media(max-width:410px){.news-badge{width:54px;height:54px}.news-credential-top{gap:10px}}
   .news-card .ref-text-link{margin-top:auto}
-  @media(max-width:700px){.news-grid{grid-template-columns:1fr}.news-card{padding:20px}}
+  @media(max-width:700px){.news-grid{grid-auto-columns:100%}.news-card{padding:16px}.milestone-position{gap:2px 6px}}
 
   .news-card--microsoft { border-color: rgba(156,196,110,.43);background:radial-gradient(circle at 92% 10%,rgba(103,151,81,.16),transparent 48%),var(--panel) }
   .news-card--credential p strong { color:var(--text);font-weight:650 }
-  .news-microsoft-mark { flex:0 0 104px; height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(168,208,132,.52);border-radius:5px;background:linear-gradient(140deg,#254b35,#142d21);box-shadow:4px 4px 0 rgba(24,62,37,.16);font-family:'DM Mono',monospace;color:#e5efcc; }
-  .news-microsoft-symbol {font-size:25px;font-weight:700;letter-spacing:.05em;line-height:1}
-  .news-microsoft-submark {font-size:8px;letter-spacing:.04em;color:#bfd89c}
-  @media(max-width:410px){.news-microsoft-mark{flex-basis:82px;height:82px}.news-microsoft-symbol{font-size:21px}.news-microsoft-submark{font-size:7px}}
+  .news-microsoft-mark { flex:0 0 68px; height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(168,208,132,.52);border-radius:5px;background:linear-gradient(140deg,#254b35,#142d21);box-shadow:4px 4px 0 rgba(24,62,37,.16);font-family:'DM Mono',monospace;color:#e5efcc; }
+  .news-microsoft-symbol {font-size:20px;font-weight:700;letter-spacing:.05em;line-height:1}
+  .news-microsoft-submark {font-size:7px;letter-spacing:.04em;color:#bfd89c}
+  @media(max-width:410px){.news-microsoft-mark{flex-basis:54px;height:54px}.news-microsoft-symbol{font-size:16px}.news-microsoft-submark{font-size:6px}}
 
   .sakura-hero-portrait {margin:0 auto 10px;width:max-content;position:relative}
   .sakura-portrait-frame {
@@ -310,3 +337,104 @@ const education = [
     .news-card{min-width:0;overflow-wrap:anywhere}
   }
 </style>
+
+<script>
+  function initMilestones() {
+    const section = document.querySelector<HTMLElement>('.milestone-section');
+    const track = section?.querySelector<HTMLElement>('.news-grid');
+    const controls = section?.querySelector<HTMLElement>('.milestone-controls');
+    const prev = section?.querySelector<HTMLButtonElement>('[data-milestone-prev]');
+    const next = section?.querySelector<HTMLButtonElement>('[data-milestone-next]');
+    const dots = section?.querySelector<HTMLElement>('.milestone-dots');
+    const count = section?.querySelector<HTMLElement>('.milestone-count');
+    if (!track || !controls || !prev || !next || !dots || !count || track.dataset.enhanced) return;
+    const cards = Array.from(track.querySelectorAll<HTMLElement>('.news-card'));
+    if (cards.length < 2) return;
+    let stops: number[] = [];
+    let visible = 1;
+    let current = 0;
+    let frame = 0;
+    let pending: number | null = null;
+    let settleTimer = 0;
+
+    const getCurrent = () => stops.reduce((best, point, i) =>
+      Math.abs(point - track.scrollLeft) < Math.abs(stops[best] - track.scrollLeft) ? i : best, 0);
+
+    function refresh() {
+      if (!stops.length) return;
+      current = getCurrent();
+      prev!.disabled = current === 0;
+      next!.disabled = current === stops.length - 1;
+      const label = visible === 1
+        ? (current + 1) + ' of ' + cards.length
+        : (current + 1) + '–' + Math.min(current + visible, cards.length) + ' of ' + cards.length;
+      if (count!.textContent !== label) count!.textContent = label;
+      Array.from(dots!.children).forEach((dot, i) => {
+        if (i === current) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+
+    function go(index: number) {
+      if (!stops.length) return;
+      const i = Math.max(0, Math.min(stops.length - 1, index));
+      pending = i;
+      window.clearTimeout(settleTimer);
+      track!.scrollTo({ left: stops[i], behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      settleTimer = window.setTimeout(() => { pending = null; refresh(); }, 500);
+    }
+
+    function measure() {
+      const width = track!.clientWidth;
+      if (!width) return;
+      const max = Math.max(0, track!.scrollWidth - width);
+      const origin = cards[0].getBoundingClientRect().left;
+      const offsets = cards.map(card => Math.min(max, Math.max(0, card.getBoundingClientRect().left - origin)));
+      const newStops = offsets.filter((offset, i) => i === 0 || offset - offsets[i - 1] > 1);
+      visible = Math.max(1, cards.length - newStops.length + 1);
+      const changed = newStops.length !== stops.length;
+      stops = newStops;
+      pending = null;
+      controls!.hidden = stops.length < 2;
+      if (changed) {
+        dots!.replaceChildren(...stops.map((_, i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'milestone-dot';
+          button.setAttribute('aria-label', 'Show milestone ' + (i + 1));
+          button.setAttribute('aria-controls', track!.id);
+          button.addEventListener('click', () => go(i));
+          return button;
+        }));
+      }
+      refresh();
+    }
+
+    track.dataset.enhanced = 'true';
+    prev.addEventListener('click', () => go((pending ?? current) - 1));
+    next.addEventListener('click', () => go((pending ?? current) + 1));
+    track.addEventListener('scroll', () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        refresh();
+        if (pending !== null && Math.abs(track.scrollLeft - stops[pending]) < 2) pending = null;
+      });
+    }, { passive: true });
+    track.addEventListener('pointerdown', () => { pending = null; }, { passive: true });
+    track.addEventListener('keydown', (event) => {
+      if (event.target !== track) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        go((pending ?? current) + (event.key === 'ArrowRight' ? 1 : -1));
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        go(event.key === 'Home' ? 0 : stops.length - 1);
+      }
+    });
+    measure();
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(track);
+    else window.addEventListener('resize', measure);
+  }
+  initMilestones();
+  document.addEventListener('astro:page-load', initMilestones);
+</script>
