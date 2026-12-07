@@ -50,10 +50,10 @@ const education = [
     </figure>
   </section>
 
-  <section class="ref-simple-section ref-reveal milestone-section" aria-labelledby="whats-new-heading" aria-roledescription="carousel">
+  <section class="ref-simple-section ref-reveal milestone-section" data-home-carousel="milestone" aria-labelledby="whats-new-heading" aria-roledescription="carousel">
     <div class="ref-section-label"><span class="ref-label-line"></span> WHAT'S NEW <span class="ref-label-right">DECEMBER 2026</span></div>
     <div class="ref-section-heading"><h2 id="whats-new-heading">recent milestones</h2><a class="ref-text-link" href="/about#certifications-title">View credentials <span aria-hidden="true">↗</span></a></div>
-    <div class="news-grid" id="milestone-track" tabindex="0" role="group" aria-label="Recent milestone cards">
+    <div class="news-grid home-carousel-track" id="milestone-track" tabindex="0" role="group" aria-label="Recent milestone cards">
       <article class="news-card news-card--credential">
         <div class="news-credential-top">
           <div><span class="news-kicker">SALESFORCE TRAILHEAD · DEC 2026</span><h3>Build Your Salesforce Developer Career</h3></div>
@@ -128,15 +128,15 @@ const education = [
     </a>
   </section>
 
-  <section class="ref-simple-section ref-reveal" aria-labelledby="projects-heading">
-    <div class="ref-section-label"><span class="ref-label-line"></span> SELECTED PROJECTS <span class="ref-label-right">01 — 08</span></div>
+  <section class="ref-simple-section ref-reveal milestone-section project-carousel-section" data-home-carousel="project" aria-labelledby="projects-heading" aria-roledescription="carousel">
+    <div class="ref-section-label"><span class="ref-label-line"></span> SELECTED PROJECTS <span class="ref-label-right">01 — {String(projects.length).padStart(2,'0')}</span></div>
     <div class="ref-section-heading">
       <h2 id="projects-heading">things I've worked on</h2>
       <a href="/projects" class="ref-text-link">View all projects <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="ref-work-list">
+    <div class="home-carousel-track project-carousel-track" id="project-track" tabindex="0" role="group" aria-label="Selected project cards">
       {projects.map(project => (
-        <a href={project.href} class="ref-work-row">
+        <a href={project.href} class="home-project-card">
           <span class="ref-work-number">{project.number}</span>
           <span class="ref-work-content">
             <span class="ref-work-name">{project.name}</span>
@@ -147,6 +147,14 @@ const education = [
           <span class="ref-work-arrow" aria-hidden="true">↗</span>
         </a>
       ))}
+    </div>
+    <div class="milestone-controls" hidden>
+      <button type="button" class="milestone-arrow" data-milestone-prev aria-label="Previous project" aria-controls="project-track"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="milestone-position">
+        <div class="milestone-dots" aria-label="Project positions"></div>
+        <span class="milestone-count" aria-live="polite" aria-atomic="true"></span>
+      </div>
+      <button type="button" class="milestone-arrow" data-milestone-next aria-label="Next project" aria-controls="project-track"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </section>
 
@@ -209,10 +217,22 @@ const education = [
 
   .news-credential-list{margin:0;padding-left:19px;color:var(--text);font-size:14px;line-height:1.6}.news-credential-list li+li{margin-top:7px}.news-credential-list span{color:var(--muted)}
   .milestone-section{min-width:0;max-width:100%}
-  .news-grid{--milestone-gap:14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - var(--milestone-gap))/2);grid-template-rows:auto;align-items:stretch;gap:var(--milestone-gap);margin-top:18px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;padding-bottom:5px;min-width:0}
-  .news-grid:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-  .news-grid[data-enhanced]{scrollbar-width:none}
-  .news-grid[data-enhanced]::-webkit-scrollbar{display:none}
+  .home-carousel-track{--milestone-gap:14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - var(--milestone-gap))/2);grid-template-rows:auto;align-items:stretch;gap:var(--milestone-gap);margin-top:18px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;padding-bottom:5px;min-width:0}
+  .home-carousel-track:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+  .home-carousel-track[data-enhanced]{scrollbar-width:none}
+  .home-carousel-track[data-enhanced]::-webkit-scrollbar{display:none}
+  .project-carousel-track{margin-top:12px}
+  .home-project-card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;box-sizing:border-box;padding:clamp(16px,2vw,22px);border:1px solid var(--line);border-radius:5px;background:var(--panel);text-decoration:none;scroll-snap-align:start;overflow-wrap:anywhere}
+  .home-project-card:hover{border-color:var(--mint)}
+  .home-project-card:focus-visible{outline:2px solid var(--mint);outline-offset:-4px}
+  .home-project-card .ref-work-number{font-size:11px;color:var(--muted)}
+  .home-project-card .ref-work-content{flex:1;gap:8px}
+  .home-project-card .ref-work-name{font-size:clamp(17px,1.8vw,22px);line-height:1.35;font-weight:650;padding-right:18px}
+  .home-project-card .ref-work-desc{font-size:14px;line-height:1.55}
+  .home-project-card .ref-work-technologies{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:5px}
+  .home-project-card .ref-work-type{display:block;text-align:left;color:var(--muted);font-size:10px}
+  .home-project-card .ref-work-arrow{position:absolute;top:16px;right:18px;color:var(--mint)}
+  .home-project-card:hover .ref-work-name{color:var(--mint)}
   .news-grid .news-card{min-width:0;scroll-snap-align:start;box-sizing:border-box;overflow-wrap:anywhere}
   .milestone-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
   .milestone-controls[hidden]{display:none}
@@ -221,7 +241,7 @@ const education = [
   .milestone-arrow:disabled{opacity:.4;cursor:default}
   .milestone-arrow:focus-visible,.milestone-dots :global(.milestone-dot:focus-visible){outline:2px solid var(--mint);outline-offset:2px}
   .milestone-position{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 12px;min-width:0}
-  .milestone-dots{display:flex;align-items:center;gap:2px}
+  .milestone-dots{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px}
   .milestone-dots :global(.milestone-dot){width:26px;height:30px;display:grid;place-items:center;padding:0;border:0;background:transparent;cursor:pointer;color:var(--muted)}
   .milestone-dots :global(.milestone-dot)::after{content:"";width:8px;height:8px;border:1px solid currentColor;border-radius:2px}
   .milestone-dots :global(.milestone-dot[aria-current="true"]){color:var(--mint)}
@@ -239,7 +259,7 @@ const education = [
   .news-card--credential .news-kicker{display:block;margin-bottom:8px}
   @media(max-width:410px){.news-badge{width:54px;height:54px}.news-credential-top{gap:10px}}
   .news-card .ref-text-link{margin-top:auto}
-  @media(max-width:700px){.news-grid{grid-auto-columns:100%}.news-card{padding:16px}.milestone-position{gap:2px 6px}}
+  @media(max-width:700px){.home-carousel-track{grid-auto-columns:100%}.news-card{padding:16px}.milestone-position{gap:2px 6px}}
 
   .news-card--microsoft { border-color: rgba(156,196,110,.43);background:radial-gradient(circle at 92% 10%,rgba(103,151,81,.16),transparent 48%),var(--panel) }
   .news-card--credential p strong { color:var(--text);font-weight:650 }
@@ -339,16 +359,16 @@ const education = [
 </style>
 
 <script>
-  function initMilestones() {
-    const section = document.querySelector<HTMLElement>('.milestone-section');
-    const track = section?.querySelector<HTMLElement>('.news-grid');
+  function initHomeCarousel(section: HTMLElement) {
+    const track = section.querySelector<HTMLElement>('.home-carousel-track');
     const controls = section?.querySelector<HTMLElement>('.milestone-controls');
     const prev = section?.querySelector<HTMLButtonElement>('[data-milestone-prev]');
     const next = section?.querySelector<HTMLButtonElement>('[data-milestone-next]');
     const dots = section?.querySelector<HTMLElement>('.milestone-dots');
     const count = section?.querySelector<HTMLElement>('.milestone-count');
     if (!track || !controls || !prev || !next || !dots || !count || track.dataset.enhanced) return;
-    const cards = Array.from(track.querySelectorAll<HTMLElement>('.news-card'));
+    const cards = Array.from(track.querySelectorAll<HTMLElement>('.news-card, .home-project-card'));
+    const itemLabel = section.dataset.homeCarousel === 'project' ? 'project' : 'milestone';
     if (cards.length < 2) return;
     let stops: number[] = [];
     let visible = 1;
@@ -401,7 +421,7 @@ const education = [
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'milestone-dot';
-          button.setAttribute('aria-label', 'Show milestone ' + (i + 1));
+          button.setAttribute('aria-label', 'Show ' + itemLabel + ' ' + (i + 1));
           button.setAttribute('aria-controls', track!.id);
           button.addEventListener('click', () => go(i));
           return button;
@@ -435,6 +455,9 @@ const education = [
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(track);
     else window.addEventListener('resize', measure);
   }
-  initMilestones();
-  document.addEventListener('astro:page-load', initMilestones);
+  function initHomeCarousels() {
+    document.querySelectorAll<HTMLElement>('[data-home-carousel]').forEach(initHomeCarousel);
+  }
+  initHomeCarousels();
+  document.addEventListener('astro:page-load', initHomeCarousels);
 </script>
