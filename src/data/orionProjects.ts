@@ -12,6 +12,10 @@ const topics = {
     "name": "JEANSRS.OPS",
     "prompt": "Explain JEANSRS.OPS, its enterprise integrations and its human-supervised AI workforce."
   },
+  "gsa-pricing-reconciliation": {
+    "name": "federal contract pricing reconciliation",
+    "prompt": "Explain Cain's GSA catalog pricing reconciliation project, the audit findings, the pricing rules, and which business outcomes are projected rather than realized."
+  },
   "orion-portfolio-ai": {
     "name": "ORION Jr.",
     "prompt": "How were you built, ORION Jr.? Explain your architecture, access controls and Role Explorer, and how you differ from ORION Desktop."

@@ -78,6 +78,45 @@ export const projectShowcases = [
     "related": "python-automation-engine"
   },
   {
+    "slug": "gsa-pricing-reconciliation",
+    "title": "Federal Contract Pricing Reconciliation",
+    "status": "December 2026 audit · EPA proposal pending review",
+    "metrics": [
+      [
+        "22,927",
+        "Product lines audited"
+      ],
+      [
+        "86.13%",
+        "List increase findings addressed in proposal"
+      ],
+      [
+        "96.19%",
+        "Projected below-net reduction among increase candidates"
+      ]
+    ],
+    "flow": [
+      [
+        "Awarded catalog",
+        "FCP Product File"
+      ],
+      [
+        "Manufacturer data",
+        "AutoQuotes · synchronized catalog"
+      ],
+      [
+        "Reconciliation",
+        "Match · compare · flag"
+      ],
+      [
+        "Reviewable proposal",
+        "Excel · evidence · approval"
+      ]
+    ],
+    "work": "Built the catalog reconciliation rules, exception detection, discount-preserving proposal calculations and export workflow. Verified aggregate results against the December 3 audit; projected improvements remain subject to approval.",
+    "related": "jeansrs-ops"
+  },
+  {
     "slug": "orion-portfolio-ai",
     "title": "ORION Jr. — Portfolio Assistant",
     "status": "Web application · implemented",
