@@ -119,7 +119,7 @@ export const projectShowcases = [
   {
     "slug": "orion-portfolio-ai",
     "title": "ORION Jr. — Portfolio Assistant",
-    "status": "Web application · implemented",
+    "status": "Web application · build-synced knowledge",
     "metrics": [
       [
         "500",
@@ -145,14 +145,14 @@ export const projectShowcases = [
       ],
       [
         "AI Gateway",
-        "Public portfolio context"
+        "Build-generated public evidence"
       ],
       [
         "Usage registry",
         "Aggregate counters · tokens"
       ]
     ],
-    "work": "Portfolio-grounded chat, hashed visitor codes, signed sessions, quota controls, personalized welcomes, and administrator usage reporting.",
+    "work": "Build-time public knowledge generation, validation and fingerprinting; shared evidence for chat and Role Explorer; hashed visitor codes, signed sessions, quota controls and administrator usage reporting.",
     "related": "orion-desktop"
   },
   {
