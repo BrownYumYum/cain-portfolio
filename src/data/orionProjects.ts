@@ -32,6 +32,10 @@ const topics = {
     "name": "B2B ordering",
     "prompt": "Walk me through Cain's B2B ordering platform, pricing, database, cloud infrastructure and ERP-connected workflows."
   },
+  "home-nas": {
+    "name": "home NAS infrastructure",
+    "prompt": "Explain Cain’s home NAS project: the 11-container media stack, storage hardlinks, Intel Quick Sync, private networking and monitoring."
+  },
   "django-mongodb-infrastructure": {
     "name": "Django and MongoDB",
     "prompt": "What does Cain's Django and MongoDB data platform do, and what engineering decisions are documented?"

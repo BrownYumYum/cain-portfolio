@@ -3,3 +3,6 @@
 
 # Astro generated types
 .astro/
+
+# Generated server-only ORION knowledge
+/netlify/orion/knowledge.generated.mjs
