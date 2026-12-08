@@ -7,9 +7,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/prepare-pdfjs.mjs && astro build",
+    "build": "node scripts/prepare-pdfjs.mjs && astro build && node scripts/generate-orion-knowledge.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
@@ -17,5 +18,8 @@
     "astro": "^6.1.9",
     "tailwindcss": "^4.2.4",
     "@netlify/blobs": "^11.1.7"
+  },
+  "devDependencies": {
+    "parse5": "7.3.0"
   }
 }
