@@ -24,8 +24,8 @@ test('recovery retains conversational voice instead of forcing a report',async()
 
 test('recovery retains purposeful emoji guidance and completed Unicode text',async()=>{const a=run([{...done(),stop_reason:'max_tokens'},done('💡 A complete explanation.')]);assert.equal(await a.promise,'💡 A complete explanation.');assert.match(a.calls[1].params.system.at(-1).text,/occasional useful emojis/);});
 
-test('the completed career answer attaches 32 to the father', async () => {
+test('older career wording is replaced with the current public biography', async () => {
   const original = 'He said that losing his father at 32, when Cain was 14 and just before his 15th birthday, shaped his determination.';
   const response = run([done(original)]);
-  assert.equal(await response.promise, 'He said that losing his 32-year-old father, when Cain was 14 and just before his 15th birthday, shaped his determination.');
+  assert.equal(await response.promise, 'Cain lost his dad three days before his 15th birthday.');
 });

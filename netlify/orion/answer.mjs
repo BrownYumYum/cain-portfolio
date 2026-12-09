@@ -32,10 +32,7 @@ export async function completeAnswer({create,params,deadline,now=Date.now,onAtte
         throw new IncompleteAnswer(result?.stop_reason||'empty_or_missing_stop');
       }
       onAttempt({answered:true,usage:result.usage,reason:result.stop_reason});
-      // In Cain's account, 32 describes his father. Keep the age attached to him.
-      return answer
-        .replace(/\b(Cain (?:lost|recalled losing)) his (father|dad) at (?:age |the age of )?32\b/gi, '$1 his 32-year-old $2')
-        .replace(/\b(lost|losing) his (father|dad) at (?:age |the age of )?32(?=,? when Cain was 14\b)/gi, '$1 his 32-year-old $2');
+      return publicBiographyText(answer);
     }catch(e){
       lastError=e;
       onAttempt({answered:false,usage:result?.usage,reason:e instanceof IncompleteAnswer?e.reason:e?.name||'Error',textChars:(Array.isArray(result?.content)?result.content:[]).filter(b=>b?.type==='text'&&typeof b.text==='string').reduce((n,b)=>n+b.text.length,0),hasThinking:(Array.isArray(result?.content)?result.content:[]).some(b=>b?.type==='thinking'||b?.type==='redacted_thinking')});
@@ -43,4 +40,15 @@ export async function completeAnswer({create,params,deadline,now=Date.now,onAtte
     }
   }
   throw lastError||new IncompleteAnswer('attempt_limit');
+}
+
+
+// Older profile answers and chat history can still use previously published wording.
+export function publicBiographyText(text) {
+  const approved = 'Cain lost his dad three days before his 15th birthday.';
+  return text.replace(/[^.!?\n]+[.!?]?/g, sentence => {
+    if (!/\b(?:father|dad)\b/i.test(sentence)) return sentence;
+    if (!/\b(?:32|thirty[- ]two)\b/i.test(sentence)) return sentence;
+    return sentence.match(/^\s*/)[0] + approved;
+  });
 }
