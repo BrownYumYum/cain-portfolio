@@ -11,9 +11,9 @@ test('project scope extracts evidence but ignores scripts, hidden content and co
  assert.match(result,/NAS & Jellyfin/);
  assert.doesNotMatch(result,/secret/);
 });
-test('about excludes the personal journey and retains professional credentials',()=>{
- const result=extract(main(['ref-page-intro','ref-about-timeline','about-education','about-certifications'].map(c=>'<section class="'+c+'">'+sample+' Salesforce</section>').join('')+'<section class="journey-gallery">private story</section>'),'about');
- assert.match(result,/Salesforce/);assert.doesNotMatch(result,/private story/);
+test('about includes approved biographical excerpts and excludes the surrounding personal story',()=>{
+ const result=extract(main(['ref-page-intro','ref-about-timeline','about-education','about-certifications'].map(c=>'<section class="'+c+'">'+sample+' Salesforce</section>').join('')+'<section class="journey-gallery">private story <span data-orion-biography>My father died three days before my 15th birthday. My father was 32 years old.</span></section>'),'about');
+ assert.match(result,/Salesforce/);assert.ok(result.includes("My father died three days before my 15th birthday. My father was 32 years old."));assert.doesNotMatch(result,/private story/);
 });
 test('missing required public evidence fails rather than silently omitting it',()=>assert.throws(()=>extract(main('<p>'+sample+'</p>'),'project'),/case study/));
 test('build discovers new project, ignores admin route, and produces stable digest',async()=>{

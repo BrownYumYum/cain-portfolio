@@ -30,13 +30,14 @@ export function extract(html, kind) {
     if (article.length !== 1) throw new Error('Missing or ambiguous project case study');
     nodes = [...all(main[0],n=>hasClass(n,'field-showcase')), ...all(main[0],n=>hasClass(n,'orion-evidence')), ...article];
   } else if (kind === 'about') {
-    // Professional information only: exclude the personal journey and photo gallery.
+    // Include professional sections and explicitly approved biographical excerpts.
     const sections = ['ref-page-intro','ref-about-timeline','about-education','about-certifications'];
     nodes = sections.map(cls=>{
       const match=all(main[0],n=>hasClass(n,cls));
       if(match.length!==1) throw new Error('Missing or ambiguous professional section: '+cls);
       return match[0];
     });
+    nodes.push(...all(main[0], n => attr(n, 'data-orion-biography') !== undefined));
   } else if (kind === 'home') {
     nodes = all(main[0],n=>n.tagName==='section' && attr(n,'aria-labelledby')==='whats-new-heading');
     if(nodes.length!==1) throw new Error('Missing or ambiguous recent milestones');
