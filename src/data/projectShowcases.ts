@@ -200,8 +200,8 @@ export const projectShowcases = [
     "status": "ERP & data migration",
     "metrics": [
       [
-        "ETL",
-        "Source-to-target mapping"
+        "~1M",
+        "Record operations (estimate)"
       ],
       [
         "Audit",
@@ -230,7 +230,7 @@ export const projectShowcases = [
         "Exceptions · readiness"
       ]
     ],
-    "work": "Data transformation and reconciliation checks to support staged migration and business continuity.",
+    "work": "Data transformation and reconciliation across Epicor Eclipse, HubSpot, ProKeep, Shopify, historical sales, and catalog data; approximately 1 million cumulative record operations estimated across projects, not unique records.",
     "related": "python-automation-engine"
   },
   {

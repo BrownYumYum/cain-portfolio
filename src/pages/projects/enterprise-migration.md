@@ -1,15 +1,20 @@
 ---
 layout: ../../layouts/ProjectLayout.astro
 title: "Enterprise System Migration & Data Audit"
-description: "Python-based data audits, transformation workflows, and reconciliation for enterprise system migration."
+description: "Approximately 1 million cumulative record operations (estimate) across enterprise migrations, imports, and synchronization, supported by Python-based data audits and reconciliation."
 category: "ERP & data migration"
 ---
 
-# Enterprise ERP Migration: Epicor Eclipse Implementation & Data Audit
+# Enterprise System Migration & Data Audit
+
+Across my enterprise integration work, I estimate approximately **1 million cumulative record operations** involving Epicor Eclipse, HubSpot CRM, ProKeep, Shopify, historical sales data, and manufacturer catalogs. This is an owner-reported estimate of records processed across imports, migrations, uploads, and synchronization workflows; the combined totals have not yet been independently reconciled. The same underlying record may be processed by multiple systems, so this is not a count of unique records.
+
+The ERP migration and reconciliation example below describes one part of that broader portfolio of work.
 
 <aside class="case-study-highlights">
   <h3 class="text-white mt-0 mb-4">The TL;DR Metrics</h3>
   <ul class="mb-0">
+    <li><strong>Broader data engineering scale:</strong> Approximately 1 million cumulative record operations (estimate across projects, not unique records).</li>
     <li><strong>Zero Downtime:</strong> Executed the system cutover with zero disruption to active wholesale and distribution operations.</li>
     <li><strong>Data Parity:</strong> Achieved 100% reconciliation across inventory, customer profiles, and financial records.</li>
     <li><strong>Risk Mitigation:</strong> Engineered a pre-migration audit that successfully identified, flagged, and resolved historical data anomalies before they hit production.</li>
