@@ -1,6 +1,10 @@
 // Dated, owner-approved context and interpretation guardrails not inferred from page markup.
 export const notes = [
   {
+    "url": "/about",
+    "content": "Cain Macias earned the Salesforce Certified Platform Developer credential on December 14, 2026. Credential ID 8496822. Verify at https://sforce.co/verifycerts. This certification is separate from his Salesforce Trailhead learning path."
+  },
+  {
     "url": "/projects/enterprise-migration",
     "content": "Owner-reported December 11, 2026 update: approximately 1 million cumulative record operations across Epicor Eclipse, HubSpot CRM, ProKeep, Shopify, historical sales data, and manufacturer catalogs. Includes imports, uploads, migrations and synchronization. This is an estimate, not a verified total or a count of unique records; datasets may overlap across systems. Do not claim one million records migrated to HubSpot alone, or sum catalog/model counts into the estimate without source reconciliation."
   },
