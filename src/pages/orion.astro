@@ -86,7 +86,7 @@ const promptGroups = [
         <div id="orion-conversation" hidden>
           <div class="orion-panel-toolbar" aria-label="Conversation tools"><button type="button" id="orion-access-toggle" aria-controls="orion-access-details" aria-expanded="false" hidden>Access details</button><button type="button" id="orion-role-toggle" aria-controls="orion-role-panel" aria-expanded="false">✦ Role Explorer</button></div>
           <div id="orion-access-details" class="orion-access-details" hidden><div class="orion-panel-heading"><strong id="orion-access-summary" aria-live="polite"></strong><button type="button" id="orion-access-close" class="orion-panel-close" aria-label="Hide access details" title="Hide access details">×</button></div><p id="orion-access-expiry"></p><p>Need more questions or time? <a href="mailto:cainmacias69@gmail.com?subject=ORION Jr.%20access%20extension">Contact Cain to extend your existing code ↗</a></p><button type="button" id="orion-access-refresh">Refresh allowance</button><small>Each submitted AI request counts toward the allowance, including failed requests.</small></div>
-          <div id="orion-role-panel" class="orion-role-panel" hidden><div class="orion-panel-heading"><strong>✦ Role Explorer</strong><button type="button" id="orion-role-close" class="orion-panel-close" aria-label="Close Role Explorer" title="Close Role Explorer">×</button></div><p>Compare a job description with documented experience, skills and gaps. No hiring recommendation or personality score.</p><div id="orion-role-form"><label for="orion-role-text">Review or paste job description (up to 12,000 characters)</label><textarea id="orion-role-text" maxlength="12000" rows="7" placeholder="Paste the role responsibilities and qualifications…"></textarea><label for="orion-role-file">Or import PDF, Word (.docx), or text (.txt), up to 2 MiB</label><input id="orion-role-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"/><p id="orion-role-file-status" role="status"></p><p>PDF, Word and text documents are read in your browser. Review and edit the extracted text before analyzing. Only the text you submit is sent to the AI provider; the original file is not uploaded. Do not include confidential or sensitive information. Scanned PDFs without selectable text require manual text entry. Each comparison uses one question.</p><button type="button" id="orion-role-submit">Analyze role ↗</button><button type="button" id="orion-role-clear">Clear document</button></div></div><div id="orion-messages" class="orion-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+          <div id="orion-role-panel" class="orion-role-panel" hidden><div class="orion-panel-heading"><strong>✦ Role Explorer</strong><button type="button" id="orion-role-close" class="orion-panel-close" aria-label="Close Role Explorer" title="Close Role Explorer">×</button></div><p>Compare a job description with documented experience, skills and gaps. No hiring recommendation or personality score.</p><div id="orion-role-form"><label for="orion-role-text">Review or paste job description (up to 12,000 characters)</label><textarea id="orion-role-text" maxlength="12000" rows="7" placeholder="Paste the role responsibilities and qualifications…"></textarea><label for="orion-role-file">Or import PDF, Word (.docx), or text (.txt), up to 2 MiB</label><input id="orion-role-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"/><p id="orion-role-file-status" role="status"></p><p>PDF, Word and text documents are read in your browser. Review and edit the extracted text before analyzing. Only the text you submit is sent to the AI provider; the original file is not uploaded. Do not include confidential or sensitive information. Scanned PDFs without selectable text require manual text entry. You can ask follow-up questions about the latest comparison until you lock or refresh the page. The document text clears after analysis. Each comparison uses one question.</p><button type="button" id="orion-role-submit">Analyze role ↗</button><button type="button" id="orion-role-clear">Clear document</button></div></div><div id="orion-messages" class="orion-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
           <form id="orion-question-form" class="orion-question"><label for="orion-question">Ask a question</label><div><textarea id="orion-question" rows="1" maxlength="1200" required enterkeyhint="send" placeholder="What would you like to know?"></textarea><button type="submit" aria-label="Send question">Send <span aria-hidden="true">➤</span></button></div><small class="orion-keyboard-hint">Enter to send · Shift + Enter for a new line</small></form>
         </div>
         <p id="orion-error" role="alert" class="orion-error"></p>
@@ -100,6 +100,7 @@ const promptGroups = [
   </section>
 </Layout>
 <script>
+  import {OrionHistory} from '../lib/orion-history.mjs';
   import {extractDocx} from '../lib/orion-docx';
   import {orionProjectTopic} from '../data/orionProjects';
   let projectPrompt=orionProjectTopic(new URLSearchParams(window.location.search).get('project'))?.prompt;
@@ -116,7 +117,7 @@ const promptGroups = [
   const questionForm = document.querySelector<HTMLFormElement>('#orion-question-form')!;
   const suggestions = [...document.querySelectorAll<HTMLButtonElement>('[data-question]')];
   const roleShortcut=document.querySelector<HTMLButtonElement>('#orion-role-shortcut')!;
-  let history: {role:'user'|'assistant',content:string}[] = [];
+  const history = new OrionHistory();
   let active=false, busy=false;
   const roleToggle=document.querySelector<HTMLButtonElement>('#orion-role-toggle')!,roleText=document.querySelector<HTMLTextAreaElement>('#orion-role-text')!,roleFile=document.querySelector<HTMLInputElement>('#orion-role-file')!,roleStatus=document.querySelector<HTMLElement>('#orion-role-file-status')!,roleSubmit=document.querySelector<HTMLButtonElement>('#orion-role-submit')!,roleClear=document.querySelector<HTMLButtonElement>('#orion-role-clear')!;
   let fileGeneration=0,importing=false;
@@ -297,7 +298,7 @@ const promptGroups = [
     active=allowed;locked.hidden=allowed;conversation.hidden=!allowed;lock.hidden=!allowed;
     status.textContent=allowed?'Access granted':'Private access';
     renderAccess(allowed?welcome?.access||null:null);
-    if(!allowed){clearRole();setRoleOpen(false);setAccessOpen(false);delete document.documentElement.dataset.orionVisitor;history=[];messages.replaceChildren();question.value='';resizeComposer();guideState('idle');}
+    if(!allowed){clearRole();setRoleOpen(false);setAccessOpen(false);delete document.documentElement.dataset.orionVisitor;history.clear();messages.replaceChildren();question.value='';resizeComposer();guideState('idle');}
     else{
       if(projectPrompt&&!question.value){question.value=projectPrompt;resizeComposer();projectPrompt=undefined;const url=new URL(window.location.href);url.searchParams.delete('project');try{window.history.replaceState(window.history.state,'',url);}catch{}}
       const name=typeof welcome?.displayName==='string'?welcome.displayName.trim().slice(0,80):'';
@@ -324,11 +325,11 @@ const promptGroups = [
     const thinking=showThinking();
     let failed=false;
     try{
-      const result=await api('ask',{question:text,history:history.slice(-10)});
+      const result=await api('ask',{question:text,history:history.messages()});
       if(typeof result.answer!=='string'||!result.answer.trim())throw Error('ORION Jr. returned an empty response. Please try again.');
       thinking.remove();status.textContent='Responding…';guideState('speaking');
       await revealAnswer(result.answer);
-      history.push({role:'user',content:text},{role:'assistant',content:result.answer});history=history.slice(-10);
+      history.remember(text, result.answer);
     }catch(e){
       thinking.remove();
       failed=true;sent.div.remove();showError(e,'ask');
@@ -352,7 +353,9 @@ const promptGroups = [
     try{
       const result=await api('compare',{question:text});
       if(typeof result.answer!=='string'||!result.answer.trim())throw Error('No comparison returned.');
-      thinking.remove();status.textContent='Responding…';guideState('speaking');await revealAnswer(result.answer);clearRole();setRoleOpen(false);
+      thinking.remove();status.textContent='Responding…';guideState('speaking');await revealAnswer(result.answer);
+      history.rememberComparison(result.answer);
+      clearRole();setRoleOpen(false);
     }catch(e){sent.div.remove();showError(e,'ask');if(active)setRoleOpen(true);}finally{thinking.remove();busy=false;lock.disabled=false;syncComposer();if(active&&!error.textContent){status.textContent='Access granted';guideState('idle');}}
   });
   suggestions.forEach(b=>b.addEventListener('click',()=>{if(active&&!busy&&!b.disabled){question.value=b.dataset.question||'';resizeComposer();questionForm.scrollIntoView({block:'nearest',behavior:'auto'});question.focus({preventScroll:true});}}));
